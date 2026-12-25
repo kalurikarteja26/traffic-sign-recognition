@@ -7,10 +7,12 @@ corridor filtering, duplicate-suppressed voice prompt generation, and crowd-sour
 """
 
 from typing import List, Optional, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
 
+from backend.cache import cache_get, cache_set, cache_delete_prefix
+from backend.config import settings
 from backend.database import get_db
 from backend.models import User, VerifiedTrafficSign, SignReport, TrafficRule
 from backend.schemas import (
@@ -97,14 +99,42 @@ PREDEFINED_CORRIDORS = [
 ]
 
 
+@router.get("/map-config")
+def get_map_config():
+    """
+    Returns Google Maps JS configuration from server env var (`GOOGLE_MAPS_API_KEY`).
+    NOTE: Maps JS API keys must be sent to the browser to render tiles, so always
+    restrict your key in Google Cloud Console by HTTP referrer (e.g. http://localhost:5173/*)
+    and limit it to the Maps JavaScript API only.
+    """
+    key = (settings.GOOGLE_MAPS_API_KEY or "").strip()
+    return {
+        "configured": bool(key),
+        "browser_api_key": key or None,
+        "provider": "google_maps_js" if key else "vector_fallback",
+        "security_tip": (
+            "Restrict your Google Maps API key in Google Cloud Console to your allowed "
+            "website URLs (HTTP referrers) and Maps JavaScript API only."
+        ),
+    }
+
+
 @router.get("/corridors")
-def get_predefined_corridors():
-    """Returns curated Indian road corridors with real waypoints for immediate navigation testing."""
+def get_predefined_corridors(response: Response):
+    """Returns curated Indian road corridors with real waypoints for immediate navigation testing (cached)."""
+    cache_key = "nav:corridors"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+    cache_set(cache_key, PREDEFINED_CORRIDORS, ttl_seconds=1800)
+    response.headers["X-Cache"] = "MISS"
     return PREDEFINED_CORRIDORS
 
 
 @router.get("/signs", response_model=List[VerifiedTrafficSignResponse])
 def list_verified_signs(
+    response: Response,
     min_lat: Optional[float] = None,
     max_lat: Optional[float] = None,
     min_lon: Optional[float] = None,
@@ -118,8 +148,14 @@ def list_verified_signs(
 ):
     """
     Retrieves verified traffic signs filtered by geographic bounding box,
-    corridor ID, category, or verification status.
+    corridor ID, category, or verification status (cached).
     """
+    cache_key = f"nav:signs:{min_lat}:{max_lat}:{min_lon}:{max_lon}:{corridor_id}:{category}:{verification_status}:{active_only}:{limit}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     query = db.query(VerifiedTrafficSign)
 
     if active_only:
@@ -142,7 +178,14 @@ def list_verified_signs(
             VerifiedTrafficSign.longitude <= max_lon
         )
 
-    return query.limit(limit).all()
+    signs = query.limit(limit).all()
+    cache_set(
+        cache_key,
+        [VerifiedTrafficSignResponse.model_validate(s).model_dump(mode="json") for s in signs],
+        ttl_seconds=120,
+    )
+    response.headers["X-Cache"] = "MISS"
+    return signs
 
 
 @router.get("/signs/{sign_id}", response_model=VerifiedTrafficSignResponse)
@@ -202,6 +245,7 @@ def create_or_report_sign(
     db.add(sign)
     db.commit()
     db.refresh(sign)
+    cache_delete_prefix("nav:signs:")
     return sign
 
 
@@ -223,6 +267,7 @@ def verify_sign(
     sign.verification_status = verified_status
     db.commit()
     db.refresh(sign)
+    cache_delete_prefix("nav:signs:")
     return sign
 
 

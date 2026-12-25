@@ -14,58 +14,63 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenAuth,
 }) => {
   const navItems = [
-    { id: 'overview', label: 'Overview', icon: 'grid_view', authRequired: false },
-    { id: 'vehicles', label: 'My Vehicles', icon: 'directions_car', authRequired: true },
-    { id: 'challans', label: 'Challan Centre', icon: 'receipt_long', authRequired: true },
-    { id: 'academy', label: 'Traffic Rules Academy', icon: 'school', authRequired: false },
-    { id: 'nav-alerts', label: 'Nav & Voice Alerts', icon: 'navigation', authRequired: false },
-    { id: 'vault', label: 'Dashcam Vault', icon: 'videocam', authRequired: true },
-    { id: 'ai-studio', label: 'AI Road Intelligence', icon: 'smart_toy', authRequired: false },
-    { id: 'profile', label: 'Pilot Profile', icon: 'person', authRequired: true },
+    { id: 'overview', label: 'Home', icon: 'grid_view', authRequired: false },
+    { id: 'vehicles', label: 'My Cars', icon: 'directions_car', authRequired: true },
+    { id: 'challans', label: 'Traffic Fines', icon: 'receipt_long', authRequired: true },
+    { id: 'academy', label: 'Road Signs & Quiz', icon: 'school', authRequired: false },
+    { id: 'nav-alerts', label: 'Maps & Voice Alerts', icon: 'navigation', authRequired: false },
+    { id: 'vault', label: 'Dashcam Videos', icon: 'videocam', authRequired: true },
+    { id: 'ai-studio', label: 'Sign Scanner Camera', icon: 'smart_toy', authRequired: false },
+    { id: 'profile', label: 'My Account', icon: 'person', authRequired: true },
   ];
 
   if (user && user.role === 'admin') {
-    navItems.push({ id: 'admin', label: 'Admin Ops', icon: 'security', authRequired: true });
+    navItems.push({ id: 'admin', label: 'Admin Panel', icon: 'security', authRequired: true });
   }
 
   return (
-    <aside className="hidden lg:flex fixed left-0 top-0 h-full w-72 stitch-glass z-50 flex-col justify-between shadow-[0_8px_32px_0_rgba(0,0,0,0.45)]">
+    <aside className="hidden lg:flex fixed left-0 top-0 h-full w-72 bg-[#100E0C]/95 backdrop-blur-2xl border-r border-[#C9A45C]/20 z-50 flex-col justify-between shadow-[8px_0_40px_rgba(0,0,0,0.65)]">
       <div className="flex flex-col">
-        {/* Emblem & Brand Title */}
-        <div 
+        {/* Brand Emblem & Name */}
+        <div
           onClick={() => setCurrentTab('overview')}
-          className="h-16 px-6 flex items-center gap-3 cursor-pointer group"
+          className="h-20 px-6 flex items-center gap-3.5 cursor-pointer group border-b border-[#C9A45C]/15"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 p-0.5 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.3)] group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-[#070B14] rounded-[10px] flex items-center justify-center text-electric-cyan">
+          <div className="w-11 h-11 rounded-lg crest-emblem p-[1.5px] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+            <div className="w-full h-full bg-[#12100D] rounded-[6.5px] flex items-center justify-center text-[#E2C27D]">
               <span className="material-symbols-outlined text-2xl">shield</span>
             </div>
           </div>
           <div className="flex flex-col">
-            <span className="font-headline-md text-xl tracking-tight text-white font-bold group-hover:text-cyan-400 transition-colors">
-              AeroVision
+            <span className="font-heading text-2xl tracking-wide text-[#F5EFE6] font-semibold leading-none group-hover:text-[#E2C27D] transition-colors">
+              MyRoad Buddy
             </span>
-            <span className="font-telemetry-sm text-[11px] text-[#94A3B8]">
-              AI COCKPIT v2.4
-            </span>
-          </div>
-        </div>
-
-        {/* Telemetry Synced Micro Bar */}
-        <div className="px-4 py-2">
-          <div className="px-3 py-1.5 flex items-center justify-between bg-[#070e1c] rounded-lg border border-white/5">
-            <span className="font-telemetry-sm text-[11px] text-[#10B981] flex items-center gap-1.5 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-              TELEMETRY ACTIVE
-            </span>
-            <span className="font-telemetry-sm text-[11px] text-[#94A3B8]">
-              11.8ms
+            <span className="font-telemetry-sm text-[9px] text-[#C9A45C] tracking-[0.18em] uppercase mt-1">
+              Road Safety Helper
             </span>
           </div>
         </div>
 
-        {/* Navigation Item Links */}
-        <nav className="flex flex-col gap-1 px-4 mt-2">
+        {/* Simple Status Bar */}
+        <div className="px-4 pt-4 pb-2">
+          <div className="px-3.5 py-2 flex items-center justify-between bg-[#0B0A09] rounded-lg border border-[#C9A45C]/18 shadow-inner">
+            <span className="font-telemetry-sm text-[10px] text-[#6BBF96] flex items-center gap-2 font-semibold tracking-[0.12em]">
+              <span className="pulse-emerald"></span>
+              READY TO USE
+            </span>
+            <span className="font-telemetry-sm text-[10px] text-[#C9A45C]">
+              Fast
+            </span>
+          </div>
+        </div>
+
+        <div className="px-6 pt-3 pb-1">
+          <span className="font-telemetry-sm text-[9px] text-[#8A7E6E] tracking-[0.2em] uppercase">
+            Menu
+          </span>
+        </div>
+
+        <nav className="flex flex-col gap-1 px-3.5 mt-1">
           {navItems.map((item) => {
             const isActive = currentTab === item.id;
             return (
@@ -78,22 +83,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setCurrentTab(item.id);
                   }
                 }}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-left ${
+                className={`relative flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 text-left group ${
                   isActive
-                    ? 'bg-[#3B82F6] text-white font-semibold shadow-[0_0_16px_rgba(59,130,246,0.35)]'
-                    : 'text-[#c2c6d6] hover:bg-[#232a39] hover:text-white'
+                    ? 'bg-gradient-to-r from-[#C9A45C]/22 via-[#C9A45C]/10 to-transparent text-[#F5EFE6] border border-[#C9A45C]/40 shadow-[inset_0_1px_0_rgba(245,239,230,0.08)]'
+                    : 'text-[#B9AFA0] border border-transparent hover:bg-[#1C1814] hover:border-[#C9A45C]/15 hover:text-[#F5EFE6]'
                 }`}
               >
+                {isActive && (
+                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-gradient-to-b from-[#F0D69A] via-[#C9A45C] to-[#8C6A2E]" />
+                )}
                 <span
                   className={`material-symbols-outlined text-[20px] transition-colors ${
-                    isActive ? 'text-white' : 'text-[#94A3B8]'
+                    isActive ? 'text-[#E2C27D]' : 'text-[#8C8070] group-hover:text-[#C9A45C]'
                   }`}
                 >
                   {item.icon}
                 </span>
-                <span className="font-body-md text-sm">{item.label}</span>
+                <span className="text-[13px] font-medium tracking-wide">{item.label}</span>
                 {item.id === 'admin' && (
-                  <span className="ml-auto text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                  <span className="ml-auto text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#C9A45C]/15 text-[#E2C27D] border border-[#C9A45C]/35 tracking-wider">
                     ADMIN
                   </span>
                 )}
@@ -103,19 +111,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Sensor Sync Gauge */}
-      <div className="p-4 flex flex-col gap-2 border-t border-white/5">
-        <div className="p-3.5 rounded-xl bg-[#070e1c]/80 border border-white/5">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="font-telemetry-sm text-[10px] text-[#c2c6d6] uppercase tracking-wider font-semibold">
-              HUD SENSOR SYNC
+      {/* Bottom Simple Tip Box */}
+      <div className="p-4 border-t border-[#C9A45C]/15">
+        <div className="p-4 rounded-xl bg-[#0B0A09]/90 border border-[#C9A45C]/20 shadow-inner">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-telemetry-sm text-[9px] text-[#B9AFA0] uppercase tracking-[0.14em]">
+              Sign Camera
             </span>
-            <span className="font-telemetry-sm text-[11px] text-[#10B981] font-bold">
+            <span className="font-telemetry-sm text-[11px] text-[#E2C27D] font-semibold">
               100%
             </span>
           </div>
-          <div className="w-full bg-[#232a39] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#22D3EE] h-full w-full shadow-[0_0_8px_#22D3EE]"></div>
+          <div className="w-full bg-[#241F1A] h-1.5 rounded-full overflow-hidden">
+            <div className="bg-gradient-to-r from-[#8C6A2E] via-[#C9A45C] to-[#F0D69A] h-full w-full"></div>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#8A7E6E] font-mono">
+            <span>Indian Roads</span>
+            <span className="text-[#6BBF96]">108 Signs</span>
           </div>
         </div>
       </div>

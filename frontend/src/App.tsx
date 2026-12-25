@@ -105,48 +105,48 @@ export const App: React.FC = () => {
   useEffect(() => {
     const tabMetadata: Record<string, { title: string; desc: string }> = {
       overview: {
-        title: 'Cockpit Overview & Live Telemetry | AeroVision',
-        desc: 'Real-time vehicle telemetry, CAN-bus diagnostics, safety score, and HUD road perception stream.',
+        title: 'Home & Car Summary | MyRoad Buddy',
+        desc: 'See your cars, pending fines, safety score, and saved dashcam clips at a glance.',
       },
       vehicles: {
-        title: 'Vehicle Garage & Fleet Diagnostics | AeroVision',
-        desc: 'Manage family cars, EVs, commercial vehicles, PUC and insurance validity, and FASTag balances.',
+        title: 'My Cars & Documents | MyRoad Buddy',
+        desc: 'Manage your cars, bikes, EVs, PUC and insurance expiry dates, and FASTag balance.',
       },
       challans: {
-        title: 'Challan Centre & Evidence Dispute | AeroVision',
-        desc: 'Track pending traffic challans across Indian states, dispute wrongful notices with dashcam video proof, and view official Parivahan payment links.',
+        title: 'Traffic Fines & Challans | MyRoad Buddy',
+        desc: 'Check pending traffic challans, dispute wrong fines with video proof, and open official Parivahan payment links.',
       },
       academy: {
-        title: 'Traffic Rules & IRC:67 Academy | AeroVision',
-        desc: 'Comprehensive reference of 108 Indian RTO signs, statutory Motor Vehicles Act penalties, and interactive safety quizzes.',
+        title: 'Road Signs & Safety Quiz | MyRoad Buddy',
+        desc: 'Easy guide to 108 Indian road signs, traffic fine amounts, and fun safety quizzes.',
       },
       'nav-alerts': {
-        title: 'Live Navigation & Voice Alerts Avionics | AeroVision',
-        desc: 'GPS route corridor navigation with advance voice warnings in English, Hindi, and Telugu for verified traffic signs and speed limits.',
+        title: 'Maps & Voice Alerts | MyRoad Buddy',
+        desc: 'Live route map with voice alerts in English, Hindi, and Telugu for upcoming road signs and speed limits.',
       },
       vault: {
-        title: 'Dashcam Cloud Evidence Vault | AeroVision',
-        desc: 'Secure private cloud storage for dashcam recordings with bookmarking, timestamped safety events, and dispute exports.',
+        title: 'Dashcam Video Storage | MyRoad Buddy',
+        desc: 'Save and watch your private dashcam videos, add notes, and mark important moments.',
       },
       'ai-studio': {
-        title: 'AI Road Intelligence & HUD Stream | AeroVision',
-        desc: 'Deep neural network perception classifying 108 Indian RTO road signs with real-time bounding boxes and voice alerts.',
+        title: 'Sign Scanner Camera | MyRoad Buddy',
+        desc: 'Scan photos, videos, or live camera to automatically recognize 108 Indian road signs.',
       },
       profile: {
-        title: 'Pilot Profile & Data Privacy Center | AeroVision',
-        desc: 'User identity settings, phone and email management, password updates, and GDPR/DPDP personal data export.',
+        title: 'My Account & Privacy | MyRoad Buddy',
+        desc: 'Update your name, phone, email, password, or download your account data.',
       },
       admin: {
-        title: 'Platform Administration & Operations | AeroVision',
-        desc: 'Administrative governance, user accounts directory, PyTorch node diagnostics, and immutable audit logs.',
+        title: 'Admin Dashboard | MyRoad Buddy',
+        desc: 'Manage users, system health, and activity logs.',
       },
       landing: {
-        title: 'AeroVision — Intelligent Road Safety & AI Cockpit',
-        desc: 'Unified road safety intelligence platform connecting vehicle garage, traffic challans, RTO learning, and dashcam AI.',
+        title: 'MyRoad Buddy — Simple Road Safety & Car Helper',
+        desc: 'Easy all-in-one app for cars, traffic fines, road signs, and dashcam videos.',
       },
       notfound: {
-        title: '404 Telemetry Lost — Route Not Found | AeroVision',
-        desc: 'The requested cockpit waypoint or telemetry corridor could not be located on the active grid.',
+        title: 'Page Not Found | MyRoad Buddy',
+        desc: 'Sorry, we could not find the page you were looking for.',
       },
     };
 
@@ -201,31 +201,34 @@ export const App: React.FC = () => {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#070B14] flex flex-col items-center justify-center text-slate-300">
-        <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center animate-pulse mb-4">
-          <Shield className="w-6 h-6 text-blue-400" />
+      <div className="min-h-screen bg-[#0B0A09] flex flex-col items-center justify-center text-[#D6CCBE]">
+        <div className="w-14 h-14 rounded-xl crest-emblem p-[1.5px] flex items-center justify-center animate-pulse mb-5">
+          <div className="w-full h-full bg-[#12100D] rounded-[10px] flex items-center justify-center">
+            <Shield className="w-6 h-6 text-[#E2C27D]" />
+          </div>
         </div>
-        <p className="font-mono text-xs text-slate-400 tracking-wider">
-          INITIALIZING AEROVISION AVIONICS PLATFORM...
+        <p className="font-heading text-2xl text-[#F5EFE6] tracking-wide mb-1">MyRoad Buddy</p>
+        <p className="font-mono text-[10px] text-[#C9A45C] tracking-[0.22em] uppercase">
+          Loading your app...
         </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-background-base font-body-md text-body-md text-on-surface antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col w-full max-w-full overflow-x-hidden relative">
-      {/* Dynamic Animated Ambient Background System */}
+    <div className="bg-background-base font-body-md text-body-md text-on-surface antialiased selection:bg-[#C9A45C] selection:text-[#120F0B] min-h-screen flex flex-col w-full max-w-full overflow-x-hidden relative">
+      {/* Subtle Royal Heritage Architectural Background */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Animated Cyber Road Grid */}
-        <div className="cyber-road-grid opacity-75"></div>
+        <div className="heritage-lattice opacity-85"></div>
+        <div className="guilloche-overlay"></div>
 
-        {/* Floating Atmospheric Glow Orbs */}
-        <div className="ambient-orb-1 absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-blue-600/15 to-cyan-500/10 blur-[130px]" />
-        <div className="ambient-orb-2 absolute top-1/3 -right-40 w-[550px] h-[550px] rounded-full bg-gradient-to-bl from-indigo-600/15 to-purple-600/10 blur-[140px]" />
-        <div className="ambient-orb-3 absolute -bottom-40 left-1/3 w-[650px] h-[650px] rounded-full bg-gradient-to-tr from-cyan-600/10 to-blue-500/15 blur-[150px]" />
+        {/* Refined Warm Champagne & Bronze Atmospheric Glows */}
+        <div className="ambient-orb-1 absolute -top-48 -left-40 w-[620px] h-[620px] rounded-full bg-gradient-to-br from-[#C9A45C]/10 to-[#9A7836]/5 blur-[150px]" />
+        <div className="ambient-orb-2 absolute top-1/3 -right-40 w-[560px] h-[560px] rounded-full bg-gradient-to-bl from-[#8C6A2E]/9 to-[#594320]/5 blur-[160px]" />
+        <div className="ambient-orb-3 absolute -bottom-44 left-1/3 w-[680px] h-[680px] rounded-full bg-gradient-to-tr from-[#C9A45C]/7 to-[#4A3820]/6 blur-[170px]" />
 
-        {/* Ambient Telemetry Scan Line */}
-        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent animate-pulse" />
+        {/* Subtle Top Brass Hairline */}
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#C9A45C]/40 to-transparent" />
       </div>
 
       {/* Desktop Fixed Left Sidebar */}
@@ -246,52 +249,52 @@ export const App: React.FC = () => {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-80 max-w-[85vw] h-full bg-[#0d1627] border-r border-white/10 p-5 flex flex-col justify-between overflow-y-auto"
+            className="w-80 max-w-[85vw] h-full bg-[#100E0C] border-r border-[#C9A45C]/25 p-5 flex flex-col justify-between overflow-y-auto shadow-[12px_0_40px_rgba(0,0,0,0.85)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              {/* Header with Clickable Logo (Item 17) */}
-              <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+              {/* Header with Clickable Logo */}
+              <div className="flex items-center justify-between pb-4 border-b border-[#C9A45C]/15 mb-4">
                 <div
                   onClick={() => {
                     setCurrentTab(user ? 'overview' : 'landing');
                     setMobileMenuOpen(false);
                   }}
                   className="flex items-center gap-2.5 cursor-pointer group"
-                  title="Return to Cockpit Overview"
+                  title="Return to Overview"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 p-0.5 flex items-center justify-center shadow-[0_0_10px_rgba(34,211,238,0.3)]">
-                    <div className="w-full h-full bg-[#070B14] rounded-[6px] flex items-center justify-center text-cyan-400">
+                  <div className="w-9 h-9 rounded-lg crest-emblem p-[1.5px] flex items-center justify-center">
+                    <div className="w-full h-full bg-[#12100D] rounded-[6px] flex items-center justify-center text-[#E2C27D]">
                       <span className="material-symbols-outlined text-lg">shield</span>
                     </div>
                   </div>
                   <div>
-                    <span className="font-heading font-black text-white text-base tracking-tight block">
-                      AeroVision
+                    <span className="font-heading font-semibold text-[#F5EFE6] text-xl tracking-wide block leading-none">
+                      MyRoad Buddy
                     </span>
-                    <span className="font-mono text-[9px] text-cyan-400 block -mt-0.5">
-                      AI COCKPIT v2.4
+                    <span className="font-mono text-[9px] text-[#C9A45C] tracking-[0.16em] uppercase block mt-1">
+                      Road Safety Helper
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                  className="p-1.5 rounded-lg bg-[#1A1613] hover:bg-[#241F1A] text-[#9A8E7D] hover:text-[#F5EFE6]"
                   aria-label="Close navigation drawer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Pilot Status Header in Mobile Drawer */}
+              {/* Member Status Header in Mobile Drawer */}
               {user && (
-                <div className="mb-4 p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-bold text-white text-xs shrink-0">
+                <div className="mb-4 p-3 rounded-xl bg-[#0B0A09]/80 border border-[#C9A45C]/18 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-md crest-emblem flex items-center justify-center font-heading font-bold text-[#120F0B] text-base shrink-0">
                     {user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate">{user.full_name}</div>
-                    <div className="text-[10px] text-cyan-400 font-mono truncate">{user.email}</div>
+                    <div className="text-xs font-semibold text-[#F5EFE6] truncate">{user.full_name}</div>
+                    <div className="text-[10px] text-[#C9A45C] font-mono truncate">{user.email}</div>
                   </div>
                 </div>
               )}
@@ -299,16 +302,16 @@ export const App: React.FC = () => {
               {/* Complete Navigation Items */}
               <nav className="flex flex-col gap-1 text-sm font-medium">
                 {[
-                  { id: 'overview', label: 'Cockpit Overview', icon: 'grid_view' },
-                  { id: 'vehicles', label: 'My Vehicles & CAN Fleet', icon: 'directions_car' },
-                  { id: 'challans', label: 'Challan & Violation Centre', icon: 'receipt_long' },
-                  { id: 'academy', label: '108 Traffic Rules Academy', icon: 'school' },
-                  { id: 'nav-alerts', label: 'Live Nav & Voice Alerts', icon: 'navigation' },
-                  { id: 'vault', label: 'Dashcam Cloud Vault', icon: 'videocam' },
-                  { id: 'ai-studio', label: 'AI Road Intelligence', icon: 'smart_toy' },
-                  { id: 'profile', label: 'Pilot Profile & Security', icon: 'person' },
+                  { id: 'overview', label: 'Home', icon: 'grid_view' },
+                  { id: 'vehicles', label: 'My Cars', icon: 'directions_car' },
+                  { id: 'challans', label: 'Traffic Fines', icon: 'receipt_long' },
+                  { id: 'academy', label: 'Road Signs & Quiz', icon: 'school' },
+                  { id: 'nav-alerts', label: 'Maps & Voice Alerts', icon: 'navigation' },
+                  { id: 'vault', label: 'Dashcam Videos', icon: 'videocam' },
+                  { id: 'ai-studio', label: 'Sign Scanner Camera', icon: 'smart_toy' },
+                  { id: 'profile', label: 'My Account', icon: 'person' },
                   ...(user && user.role === 'admin'
-                    ? [{ id: 'admin', label: 'Admin Operations Console', icon: 'security' }]
+                    ? [{ id: 'admin', label: 'Admin Panel', icon: 'security' }]
                     : []),
                 ].map((item) => (
                   <button
@@ -317,65 +320,63 @@ export const App: React.FC = () => {
                       setCurrentTab(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all ${
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left transition-all ${
                       currentTab === item.id
-                        ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/30'
-                        : 'text-slate-300 hover:bg-white/5'
+                        ? 'bg-[#C9A45C]/18 text-[#F5EFE6] border border-[#C9A45C]/40 font-semibold'
+                        : 'text-[#B9AFA0] border border-transparent hover:bg-[#1A1613] hover:text-[#F5EFE6]'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-lg">{item.icon}</span>
+                    <span className={`material-symbols-outlined text-lg ${currentTab === item.id ? 'text-[#E2C27D]' : 'text-[#8C8070]'}`}>{item.icon}</span>
                     <span className="text-xs sm:text-sm">{item.label}</span>
                   </button>
                 ))}
               </nav>
 
-              {/* Clickable Emergency Helplines (Item 18) */}
-              <div className="mt-6 pt-4 border-t border-white/10">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold block mb-2">
+              {/* Emergency Helplines */}
+              <div className="mt-6 pt-4 border-t border-[#C9A45C]/15">
+                <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#C9A45C] font-semibold block mb-2">
                   Emergency Helplines
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <a
                     href="tel:112"
-                    className="p-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 flex items-center gap-1.5 font-mono"
+                    className="p-2 rounded-lg bg-[#C25A52]/12 border border-[#C25A52]/30 text-[#E0928C] flex items-center gap-1.5 font-mono"
                   >
-                    <Phone className="w-3.5 h-3.5 text-red-400" />
+                    <Phone className="w-3.5 h-3.5" />
                     <span>112 (Police)</span>
                   </a>
                   <a
                     href="tel:1033"
-                    className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 flex items-center gap-1.5 font-mono"
+                    className="p-2 rounded-lg bg-[#D49B4B]/12 border border-[#D49B4B]/30 text-[#E4B263] flex items-center gap-1.5 font-mono"
                   >
-                    <Phone className="w-3.5 h-3.5 text-amber-400" />
+                    <Phone className="w-3.5 h-3.5" />
                     <span>1033 (NHAI)</span>
                   </a>
                 </div>
               </div>
 
-              {/* Clickable Support Email (Item 19) */}
               <div className="mt-3">
                 <a
-                  href="mailto:support@aerovision.in"
-                  className="flex items-center gap-2 p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono"
+                  href="mailto:support@myroadbuddy.in"
+                  className="flex items-center gap-2 p-2 rounded-lg bg-[#C9A45C]/10 border border-[#C9A45C]/25 text-[#E2C27D] text-xs font-mono"
                 >
-                  <Mail className="w-3.5 h-3.5 text-cyan-400" />
-                  <span className="truncate">support@aerovision.in</span>
+                  <Mail className="w-3.5 h-3.5" />
+                  <span className="truncate">support@myroadbuddy.in</span>
                 </a>
               </div>
             </div>
 
-            {/* Bottom Auth Disconnect / Sign In */}
-            <div className="pt-4 border-t border-white/10 mt-6">
+            <div className="pt-4 border-t border-[#C9A45C]/15 mt-6">
               {user ? (
                 <button
                   onClick={() => {
                     handleLogout();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs text-red-400 rounded-xl hover:bg-red-500/10 border border-red-500/20 font-mono font-bold"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs text-[#DB7A72] rounded-lg hover:bg-[#C25A52]/15 border border-[#C25A52]/30 font-mono font-semibold"
                 >
                   <span className="material-symbols-outlined text-base">logout</span>
-                  Disconnect Cockpit
+                  Sign Out
                 </button>
               ) : (
                 <button
@@ -383,9 +384,9 @@ export const App: React.FC = () => {
                     handleOpenAuth('login');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-xs shadow-lg shadow-blue-600/30"
+                  className="btn-primary w-full py-2.5 text-xs"
                 >
-                  Sign In Cockpit
+                  Sign In
                 </button>
               )}
             </div>
@@ -413,29 +414,29 @@ export const App: React.FC = () => {
               <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-4 text-amber-400">
                 <Lock className="w-8 h-8" />
               </div>
-              <h2 className="font-heading font-black text-2xl text-white mb-2">
-                Restricted Cockpit Telemetry
+              <h2 className="font-heading font-semibold text-3xl text-[#F5EFE6] mb-2">
+                Please Sign In First
               </h2>
-              <p className="text-sm text-slate-400 mb-6">
-                You must sign in or register to access vehicle garage, challan center, dashcam cloud vault, and personalized safety records.
+              <p className="text-sm text-[#B9AFA0] mb-6">
+                Sign in or create a free account to see your cars, traffic fines, saved dashcam videos, and safety score.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   onClick={() => handleOpenAuth('login')}
                   className="btn-primary text-xs"
                 >
-                  Sign In to Vehicle Garage
+                  Sign In
                 </button>
                 <button
                   onClick={() => setCurrentTab('overview')}
                   className="btn-secondary text-xs"
                 >
-                  Return to Overview
+                  Back to Home
                 </button>
               </div>
             </div>
           ) : (
-            <>
+            <div key={currentTab} className="page-transition">
               {currentTab === 'landing' && (
                 <LandingPage
                   onOpenAuth={() => handleOpenAuth('login')}
@@ -473,7 +474,7 @@ export const App: React.FC = () => {
               {currentTab === 'notfound' && (
                 <NotFoundView onNavigate={(tab) => setCurrentTab(tab)} />
               )}
-            </>
+            </div>
           )}
 
           {/* Global Cockpit Footer (Item 7, 9, 17, 18, 19) */}

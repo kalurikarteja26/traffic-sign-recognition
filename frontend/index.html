@@ -3,53 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#070B14" />
+    <meta name="theme-color" content="#0B0A09" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="AeroVision" />
+    <meta name="apple-mobile-web-app-title" content="MyRoad Buddy" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
-    <title>AeroVision — Intelligent Road Safety & AI Cockpit</title>
-    <meta name="description" content="AeroVision Road Safety Platform: Real-Time CAN-bus telemetry, 108 Indian RTO sign perception, e-Challan dispute verification, and private Dashcam Cloud Vault." />
+    <title>MyRoad Buddy — Simple Road Safety & Car Helper</title>
+    <meta name="description" content="MyRoad Buddy: Manage your cars, check traffic challans, learn 108 Indian road signs, save dashcam videos, and get voice road alerts." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="AeroVision — Intelligent Road Safety & AI Cockpit" />
-    <meta property="og:description" content="Unified Road Safety & Vehicle Intelligence platform with real-time CAN diagnostics, e-Challan dispute arbitration, and 108 Indian RTO sign perception." />
+    <meta property="og:title" content="MyRoad Buddy — Simple Road Safety & Car Helper" />
+    <meta property="og:description" content="All-in-one car helper for Indian drivers: vehicle details, challan tracking, 108 road signs, and dashcam videos." />
     <meta property="og:image" content="/favicon.svg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AeroVision — Intelligent Road Safety & AI Cockpit" />
-    <meta name="twitter:description" content="Autonomous driver-assistance avionics, real-time CAN-bus telemetry, and Indian traffic safety compliance." />
+    <meta name="twitter:title" content="MyRoad Buddy — Simple Road Safety & Car Helper" />
+    <meta name="twitter:description" content="Easy road safety app for checking cars, traffic fines, road signs, and dashcam clips." />
 
-    <!-- Google Fonts & Material Symbols matching Stitch -->
+    <!-- Royal Heritage Typography: Cormorant Garamond, Playfair Display, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
-    <!-- Tailwind CDN with exact Stitch tokens -->
+    <!-- Tailwind CDN with Royal Heritage Dark tokens -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
         darkMode: "class",
         theme: {
           extend: {
+            fontFamily: {
+              serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+              heading: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
             colors: {
-              "background-base": "#070B14",
-              "surface-glass": "rgba(16, 32, 59, 0.65)",
-              "surface-glass-elevated": "rgba(22, 43, 77, 0.75)",
-              "electric-cyan": "#22D3EE",
-              "signal-emerald": "#10B981",
-              "signal-amber": "#F59E0B",
-              "signal-crimson": "#EF4444",
-              "telemetry-muted": "#94A3B8",
-              "surface-container-lowest": "#070e1c",
-              "surface-container-low": "#151b2a",
-              "surface-container": "#19202e",
-              "surface-container-high": "#232a39",
-              "surface-container-highest": "#2e3544",
-              "surface-bright": "#323949",
-              "primary-container": "#4d8eff",
-              "on-primary-container": "#00285d",
+              "background-base": "#0B0A09",
+              "surface-glass": "rgba(20, 17, 14, 0.78)",
+              "surface-glass-elevated": "rgba(28, 24, 19, 0.88)",
+              "champagne": "#C9A45C",
+              "champagne-bright": "#E2C27D",
+              "antique-brass": "#9A7836",
+              "ivory": "#F5EFE6",
+              "parchment": "#D6CCBE",
+              "pewter": "#968A7A",
+              "electric-cyan": "#E2C27D",
+              "signal-emerald": "#4FA07B",
+              "signal-amber": "#D49B4B",
+              "signal-crimson": "#C25A52",
+              "telemetry-muted": "#968A7A",
+              "surface-container-lowest": "#0E0C0A",
+              "surface-container-low": "#15120F",
+              "surface-container": "#1A1613",
+              "surface-container-high": "#231E19",
+              "surface-container-highest": "#2C2620",
+              "surface-bright": "#352E26",
+              "primary-container": "#C9A45C",
+              "on-primary-container": "#120F0B",
+              "on-surface": "#EFE7DA",
             },
             spacing: {
               "space-lg": "1.5rem",
@@ -65,7 +78,7 @@
       };
     </script>
   </head>
-  <body class="bg-[#070B14] text-[#dce2f6] antialiased selection:bg-[#3B82F6] selection:text-white">
+  <body class="bg-[#0B0A09] text-[#EFE7DA] antialiased selection:bg-[#C9A45C] selection:text-[#120F0B]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -10,7 +10,7 @@ export const AIStudioView: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeMode, setActiveMode] = useState<'stream' | 'webcam' | 'upload'>('stream');
   
-  // Voice Alert Avionics for Webcam & Optical Perception
+  // Voice Alert Helper for Webcam & Optical Detection
   const [voiceAlertsEnabled, setVoiceAlertsEnabled] = useState(true);
   // Default to 'all' for sequential multilingual alerts (EN -> TE -> HI)
   const [webcamLang, setWebcamLang] = useState<AlertLanguage>('all');
@@ -40,8 +40,8 @@ export const AIStudioView: React.FC = () => {
     raw_class_id: 0,
     category: 'MANDATORY',
     shape: 'Octagon',
-    color_code: '#EF4444',
-    image_url: '/signs/000.png',
+    color_code: '#C25A52',
+    image_url: '/signs/000.webp',
     confidence: 99.4,
     margin_score: 0.95,
     is_confirmed: true,
@@ -108,7 +108,7 @@ export const AIStudioView: React.FC = () => {
     navigationService.setMode(!nextMode);
     if (nextMode) {
       navigationService.startNavigation();
-      toast.success('Real Device GPS Linked with Google Maps & Live Speed Telemetry.');
+      toast.success('Your phone/device GPS is now connected to the map.');
     } else {
       toast.info('Switched to Highway Route Simulator.');
     }
@@ -139,7 +139,7 @@ export const AIStudioView: React.FC = () => {
     const rawBox: [number, number, number, number] = res.bounding_box || [160, 100, 320, 260];
     const isDetected = Boolean(res.is_detected && rawCid >= 0 && rawConf >= 22);
 
-    // Instant Real-Time Responsive Perception Engine:
+    // Instant Real-Time Responsive Detection Engine:
     // As soon as the live camera sights an upcoming traffic sign (even if slightly blurry, distant, or backlit),
     // immediately confirm the match, display the bounding box reticle, and sound the voice alert without waiting!
     if (isDetected) {
@@ -166,7 +166,7 @@ export const AIStudioView: React.FC = () => {
         raw_class_id: rawCid,
         category: category,
         shape: signMeta?.shape || res.primary_prediction.shape || 'Standard',
-        color_code: signMeta?.color_code || '#EF4444',
+        color_code: signMeta?.color_code || '#C25A52',
         image_url: signMeta?.image_url || res.primary_prediction.image_url || `/signs/${String(rawCid).padStart(3, '0')}.png`,
         confidence: rawConf,
         glyph_match: res.primary_prediction.glyph_match || 0,
@@ -175,7 +175,7 @@ export const AIStudioView: React.FC = () => {
         is_confirmed: true,
         stage_step: 3,
         stage_title: 'STAGE 3: RECORD VERIFIED & ACTIVE',
-        stage_description: `Verified statutory match: ${signMeta?.name || res.primary_prediction.sign_name} (${signMeta?.sign_code || res.primary_prediction.sign_code || 'IRC:67'})`,
+        stage_description: `Verified Matched sign: ${signMeta?.name || res.primary_prediction.sign_name} (${signMeta?.sign_code || res.primary_prediction.sign_code || 'IRC:67'})`,
         alert_type: alertType,
         alert_en: res.primary_prediction.alert_en || signMeta?.tts_prompt,
         alert_te: res.primary_prediction.alert_te,
@@ -213,13 +213,13 @@ export const AIStudioView: React.FC = () => {
       raw_class_id: -1,
       category: 'SCANNING',
       shape: 'Reticle',
-      color_code: '#22D3EE',
-      image_url: '/signs/000.png',
+      color_code: '#E2C27D',
+      image_url: '/signs/000.webp',
       confidence: 0,
       margin_score: 0,
       is_detected: false,
       is_confirmed: false,
-      legal_reference: 'Optical Road Telemetry Online',
+      legal_reference: 'Camera Scanner Ready',
       penalty_info: 'Ready for road signs, phone screen, or printed charts',
       meaning: 'Align sign inside reticle at 30-60 cm (1-2 ft) distance.',
       distance_est: 'Scanning...',
@@ -261,13 +261,13 @@ export const AIStudioView: React.FC = () => {
       raw_class_id: -1,
       category: 'SCANNING',
       shape: 'Reticle',
-      color_code: '#22D3EE',
-      image_url: '/signs/000.png',
+      color_code: '#E2C27D',
+      image_url: '/signs/000.webp',
       confidence: 0,
       margin_score: 0,
       is_confirmed: false,
       legal_reference: 'Optical Sensor Synchronized',
-      penalty_info: 'Real-time telemetry stream active',
+      penalty_info: 'Live camera ready',
       meaning: 'Point camera at any of the 108 Indian RTO road signs, smartphone screen, or printed card.',
       distance_est: 'Scanning...',
       inference_ms: 22.0,
@@ -459,7 +459,7 @@ export const AIStudioView: React.FC = () => {
     }
   };
 
-  // High-Resolution Snapshot Capture & Immediate Statutory Voice Alert
+  // High-Resolution Snapshot Capture & Immediate Official Voice Alert
   const captureAndAnalyzeSnapshot = async () => {
     speechService.unlockAudio();
     if (!webcamActiveRef.current || !videoRef.current || videoRef.current.readyState < 2) {
@@ -639,7 +639,7 @@ export const AIStudioView: React.FC = () => {
         }
       }
     } catch (err: any) {
-      toast.error('Inference error: ' + err.message);
+      toast.error('Scan error: ' + err.message);
     }
   };
 
@@ -648,30 +648,30 @@ export const AIStudioView: React.FC = () => {
       {/* Screen Meta & Breadcrumb Header */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 font-mono text-xs text-cyan-400">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          <div className="flex items-center gap-2 font-mono text-xs text-[#E2C27D]">
+            <span className="w-2 h-2 rounded-full bg-[#E2C27D] animate-ping"></span>
             <span className="tracking-widest uppercase font-semibold">
-              COCKPIT INFERENCE NODE • AP-SOUTH-1
+              SIGN SCANNER • READY
             </span>
-            <span className="text-slate-500">/</span>
-            <span className="text-slate-400">
+            <span className="text-[#827666]">/</span>
+            <span className="text-[#9A8E7D]">
               STREAM ID: #FL-2025-089A
             </span>
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
+          <h1 className="font-heading font-semibold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
             AI Road Intelligence
           </h1>
-          <p className="font-body-md text-sm text-slate-400 max-w-2xl">
-            Real-time edge & cloud computer-vision telemetry, sign recognition, and compliance verification.
+          <p className="font-body-md text-sm text-[#9A8E7D] max-w-2xl">
+            Scan photos, videos, or your live camera to spot Indian road signs and read what they mean.
           </p>
         </div>
 
         {/* Top Metric Badges */}
-        <div className="flex flex-wrap items-center gap-2 bg-[#10203B]/80 border border-white/10 backdrop-blur-xl p-1.5 rounded-xl">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#070e1c] border border-white/5 rounded-lg">
-            <span className="material-symbols-outlined text-cyan-400 text-base">videocam</span>
+        <div className="flex flex-wrap items-center gap-2 bg-[#161310]/80 border border-[#C9A45C]/18 backdrop-blur-xl p-1.5 rounded-xl">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-lg">
+            <span className="material-symbols-outlined text-[#E2C27D] text-base">videocam</span>
             <div className="flex flex-col font-mono text-xs">
-              <span className="text-[9px] text-slate-400 uppercase">ACTIVE FEED</span>
+              <span className="text-[9px] text-[#9A8E7D] uppercase">ACTIVE FEED</span>
               <span className="text-white font-semibold truncate max-w-[150px]">
                 {activeMode === 'webcam'
                   ? 'LIVE_WEBCAM_OPTICAL'
@@ -682,10 +682,10 @@ export const AIStudioView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#070e1c] border border-white/5 rounded-lg">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-lg">
             <span className="material-symbols-outlined text-emerald-400 text-base">memory</span>
             <div className="flex flex-col font-mono text-xs">
-              <span className="text-[9px] text-slate-400 uppercase">
+              <span className="text-[9px] text-[#9A8E7D] uppercase">
                 ENGINE ({livePrediction?.inference_ms || 11.8}ms)
               </span>
               <span className="text-emerald-400 font-bold">
@@ -694,17 +694,17 @@ export const AIStudioView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#070e1c] border border-white/5 rounded-lg">
-            <span className="material-symbols-outlined text-blue-400 text-base">speed</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-lg">
+            <span className="material-symbols-outlined text-[#D9BA76] text-base">speed</span>
             <div className="flex flex-col font-mono text-xs">
-              <span className="text-[9px] text-slate-400 uppercase">CERTAINTY</span>
-              <span className="text-blue-400 font-bold">
+              <span className="text-[9px] text-[#9A8E7D] uppercase">CERTAINTY</span>
+              <span className="text-[#D9BA76] font-bold">
                 {livePrediction?.confidence || 98.4}%
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-2 bg-[#070e1c] border border-white/5 rounded-lg font-mono text-xs text-emerald-400">
+          <div className="flex items-center gap-1.5 px-3 py-2 bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-lg font-mono text-xs text-emerald-400">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>STREAM SYNCED</span>
           </div>
@@ -712,7 +712,7 @@ export const AIStudioView: React.FC = () => {
       </div>
 
       {/* Mode Selector Pill & Voice Alert Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#10203B]/70 border border-white/10 p-2 rounded-xl backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#161310]/70 border border-[#C9A45C]/18 p-2 rounded-xl backdrop-blur-xl">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => {
@@ -724,8 +724,8 @@ export const AIStudioView: React.FC = () => {
                 raw_class_id: 0,
                 category: 'MANDATORY',
                 shape: 'Octagon',
-                color_code: '#EF4444',
-                image_url: '/signs/000.png',
+                color_code: '#C25A52',
+                image_url: '/signs/000.webp',
                 confidence: 99.4,
                 margin_score: 0.95,
                 is_confirmed: true,
@@ -748,8 +748,8 @@ export const AIStudioView: React.FC = () => {
             }}
             className={`px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 ${
               activeMode === 'stream'
-                ? 'bg-blue-600 text-white font-semibold shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#C9A45C] text-white font-semibold shadow-sm'
+                : 'text-[#9A8E7D] hover:text-white'
             }`}
           >
             <span className="material-symbols-outlined text-sm">tv</span>
@@ -760,8 +760,8 @@ export const AIStudioView: React.FC = () => {
             onClick={startWebcam}
             className={`px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 ${
               activeMode === 'webcam'
-                ? 'bg-cyan-600 text-white font-semibold shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#C9A45C] text-[#120F0B] font-semibold shadow-sm'
+                : 'text-[#9A8E7D] hover:text-white'
             }`}
           >
             <span className="material-symbols-outlined text-sm">camera_alt</span>
@@ -773,7 +773,7 @@ export const AIStudioView: React.FC = () => {
             className={`px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 ${
               activeMode === 'upload'
                 ? 'bg-purple-600 text-white font-semibold shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-[#9A8E7D] hover:text-white'
             }`}
           >
             <span className="material-symbols-outlined text-sm">upload_file</span>
@@ -788,7 +788,7 @@ export const AIStudioView: React.FC = () => {
           />
         </div>
 
-        {/* Live PC Webcam Voice Alert Avionics Controls */}
+        {/* Live PC Webcam Voice Alert Helper Controls */}
         <div className="flex items-center gap-2">
           {/* Mute / Unmute Toggle */}
           <button
@@ -812,8 +812,8 @@ export const AIStudioView: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 border ${
               voiceAlertsEnabled
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                : 'bg-slate-800 text-slate-400 border-white/10'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(79,160,123,0.2)]'
+                : 'bg-[#221D17] text-[#9A8E7D] border-[#C9A45C]/18'
             }`}
           >
             <span className="material-symbols-outlined text-sm">
@@ -823,7 +823,7 @@ export const AIStudioView: React.FC = () => {
           </button>
 
           {/* Language Selector */}
-          <div className="flex items-center bg-[#070e1c] p-0.5 rounded-lg border border-white/10 text-xs font-mono">
+          <div className="flex items-center bg-[#0E0C0A] p-0.5 rounded-lg border border-[#C9A45C]/18 text-xs font-mono">
             {(['all', 'en', 'te', 'hi'] as AlertLanguage[]).map((lang) => (
               <button
                 key={lang}
@@ -833,8 +833,8 @@ export const AIStudioView: React.FC = () => {
                 }}
                 className={`px-2 py-1 rounded text-xs transition-all flex items-center gap-1 ${
                   webcamLang === lang
-                    ? 'bg-cyan-500 text-slate-950 font-bold shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#C9A45C] text-[#120F0B] font-bold shadow'
+                    : 'text-[#9A8E7D] hover:text-white'
                 }`}
                 title={lang === 'all' ? 'Sequential Multilingual (English -> Telugu -> Hindi)' : `Speak only in ${lang}`}
               >
@@ -863,7 +863,7 @@ export const AIStudioView: React.FC = () => {
                 speechService.testVoiceOutput((l) => setActiveSpeakingLang(l));
               }
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 text-cyan-300 border border-cyan-400/40 text-xs font-mono flex items-center gap-1 transition-all shadow-sm"
+            className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#DFBE77]/20 to-[#A9833C]/20 hover:from-[#DFBE77]/30 hover:to-[#A9833C]/30 text-[#ECCF8E] border border-[#E2C27D]/40 text-xs font-mono flex items-center gap-1 transition-all shadow-sm"
             title="Trigger immediate sequential voice output in all languages"
           >
             <span className="material-symbols-outlined text-sm">graphic_eq</span>
@@ -876,10 +876,10 @@ export const AIStudioView: React.FC = () => {
               setCustomApiUrlInput(getApiBase());
               setShowApiModal(true);
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-white/10 text-xs font-mono flex items-center gap-1 transition-all cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-[#221D17] hover:bg-slate-700 text-[#C9BFB0] hover:text-white border border-[#C9A45C]/18 text-xs font-mono flex items-center gap-1 transition-all cursor-pointer"
             title="Configure Backend API Server URL"
           >
-            <span className="material-symbols-outlined text-sm text-cyan-400">dns</span>
+            <span className="material-symbols-outlined text-sm text-[#E2C27D]">dns</span>
             <span className="hidden md:inline">API URL</span>
           </button>
         </div>
@@ -890,7 +890,7 @@ export const AIStudioView: React.FC = () => {
         {/* LEFT: 16:9 Vision Player Stage (Cols 8) */}
         <div className="lg:col-span-8 flex flex-col gap-4">
           {/* Video Viewport Container - Generous, high-visibility large viewport */}
-          <div className={`relative w-full ${activeMode === 'webcam' ? 'min-h-[460px] sm:min-h-[560px] md:min-h-[640px] h-[58vh] sm:h-[620px]' : 'aspect-video'} rounded-2xl overflow-hidden bg-black shadow-2xl group select-none border border-white/15`}>
+          <div className={`relative w-full ${activeMode === 'webcam' ? 'min-h-[460px] sm:min-h-[560px] md:min-h-[640px] h-[58vh] sm:h-[620px]' : 'aspect-video'} rounded-2xl overflow-hidden bg-black shadow-2xl group select-none border border-[#C9A45C]/24`}>
             {/* Real Webcam Stream Viewport */}
             {/* Real Webcam Stream Viewport - Permanently mounted to ensure refs are never null */}
             <div className={`relative w-full h-full bg-black flex items-center justify-center ${activeMode === 'webcam' ? 'block' : 'hidden'}`}>
@@ -906,7 +906,7 @@ export const AIStudioView: React.FC = () => {
 
             {/* Frozen High-Res Snapshot Viewport */}
             {activeMode === 'webcam' && isSnapshotFrozen && snapshotPreviewUrl ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={snapshotPreviewUrl}
                 alt="Captured sign snapshot"
                 className="absolute inset-0 w-full h-full object-cover z-10"
@@ -921,11 +921,11 @@ export const AIStudioView: React.FC = () => {
             {/* Neural Evaluation Spinner Overlay */}
             {isCapturingSnapshot && (
               <div className="absolute inset-0 bg-black/75 backdrop-blur-sm z-40 flex flex-col items-center justify-center gap-3">
-                <div className="w-12 h-12 rounded-full border-4 border-cyan-400 border-t-transparent animate-spin"></div>
-                <div className="font-mono text-sm text-cyan-300 font-bold tracking-wider">
+                <div className="w-12 h-12 rounded-full border-4 border-[#E2C27D] border-t-transparent animate-spin"></div>
+                <div className="font-mono text-sm text-[#ECCF8E] font-bold tracking-wider">
                   ANALYZING SIGN PHOTO...
                 </div>
-                <div className="font-mono text-xs text-slate-400">
+                <div className="font-mono text-xs text-[#9A8E7D]">
                   PyTorch 108 Indian RTO Classes
                 </div>
               </div>
@@ -933,23 +933,23 @@ export const AIStudioView: React.FC = () => {
 
             {activeMode === 'upload' && uploadedImageSrc ? (
               /* Uploaded Image Viewport */
-              <img
+              <img loading="lazy" decoding="async"
                 src={uploadedImageSrc}
                 alt="Uploaded inspection candidate"
                 className="w-full h-full object-contain bg-black"
               />
             ) : activeMode === 'stream' ? (
               /* Simulated High-Def Dashcam Viewport */
-              <img
+              <img loading="lazy" decoding="async"
                 className="w-full h-full object-cover brightness-[0.92] contrast-[1.08]"
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0yw_1xGWGWGN9Wtgk9y6xlbPyzzg7T13ryUwltq7SqzRiPEZgBtNy8mMetAPKhk-df4ZRGwhxZYtV4B1sHxTMMPZw9UsPPZq7ie5qWTUcdBNiRfjkOsHKwuY9kwOoT-T01Fl0-3ZmoW-__bSVE1y_ozaNuxHh23VnLVfdwizTP5Varwe8YoPV8ZBZ8HC6WpTodF_08W94mMkgI-piN9QFTHvvmqcDtV7mZz1ypl00SfyjQvbotLA4Gg"
-                alt="AeroVision Live Highway Detection"
+                alt="MyRoad Buddy Live Highway Detection"
               />
             ) : null}
 
             {/* Holographic Scrim / HUD Layer - Only for simulated stream, never darken live webcam */}
             {activeMode === 'stream' && (
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/80 via-transparent to-[#070B14]/40 pointer-events-none"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0A09]/80 via-transparent to-[#0B0A09]/40 pointer-events-none"></div>
             )}
 
             {/* Vector Projection: Trajectory Lane Lines (Simulated Highway Stream Only) */}
@@ -967,7 +967,7 @@ export const AIStudioView: React.FC = () => {
                 ></polygon>
                 <line
                   opacity="0.85"
-                  stroke="#10B981"
+                  stroke="#4FA07B"
                   strokeDasharray="8 6"
                   strokeWidth="2.5"
                   x1="460"
@@ -977,7 +977,7 @@ export const AIStudioView: React.FC = () => {
                 ></line>
                 <line
                   opacity="0.85"
-                  stroke="#10B981"
+                  stroke="#4FA07B"
                   strokeDasharray="8 6"
                   strokeWidth="2.5"
                   x1="540"
@@ -986,7 +986,7 @@ export const AIStudioView: React.FC = () => {
                   y2="562"
                 ></line>
                 <line
-                  stroke="#22D3EE"
+                  stroke="#E2C27D"
                   strokeDasharray="4 4"
                   strokeOpacity="0.4"
                   strokeWidth="1.2"
@@ -995,44 +995,44 @@ export const AIStudioView: React.FC = () => {
                   y1="290"
                   y2="562"
                 ></line>
-                <circle cx="500" cy="290" fill="#22D3EE" opacity="0.8" r="4"></circle>
-                <circle cx="500" cy="290" r="16" stroke="#22D3EE" strokeOpacity="0.4" strokeWidth="1"></circle>
+                <circle cx="500" cy="290" fill="#E2C27D" opacity="0.8" r="4"></circle>
+                <circle cx="500" cy="290" r="16" stroke="#E2C27D" strokeOpacity="0.4" strokeWidth="1"></circle>
                 <defs>
                   <linearGradient id="lane-grad" x1="500" x2="500" y1="290" y2="562" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#10B981" stopOpacity="0.05"></stop>
-                    <stop offset="1" stopColor="#10B981" stopOpacity="0.35"></stop>
+                    <stop stopColor="#4FA07B" stopOpacity="0.05"></stop>
+                    <stop offset="1" stopColor="#4FA07B" stopOpacity="0.35"></stop>
                   </linearGradient>
                 </defs>
               </svg>
             )}
 
-            {/* Top-Left Live Record Telemetry Pill (Simulated and Upload Only) */}
+            {/* Top-Left Live Record Info Pill (Simulated and Upload Only) */}
             {activeMode !== 'webcam' && (
-              <div className="absolute top-4 left-4 flex items-center gap-2 bg-[#070e1c]/85 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-md border border-white/10 pointer-events-none">
+              <div className="absolute top-4 left-4 flex items-center gap-2 bg-[#0E0C0A]/85 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-md border border-[#C9A45C]/18 pointer-events-none">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span>
                 <span className="font-mono text-xs text-white tracking-wider">LIVE INFERENCE</span>
-                <span className="text-slate-500">|</span>
-                <span className="font-mono text-xs text-cyan-400 font-semibold">PYTORCH RT ACCEL</span>
+                <span className="text-[#827666]">|</span>
+                <span className="font-mono text-xs text-[#E2C27D] font-semibold">PYTORCH RT ACCEL</span>
               </div>
             )}
 
             {/* Top-Right Optical Sensor Diagnostic Box - Only for simulated stream */}
             {activeMode === 'stream' && (
-              <div className="absolute top-4 right-4 bg-[#070e1c]/85 backdrop-blur-md p-3 rounded-lg shadow-md border border-white/10 pointer-events-none space-y-0.5 text-right font-mono text-[11px]">
+              <div className="absolute top-4 right-4 bg-[#0E0C0A]/85 backdrop-blur-md p-3 rounded-lg shadow-md border border-[#C9A45C]/18 pointer-events-none space-y-0.5 text-right font-mono text-[11px]">
                 <div className="text-white flex items-center justify-end gap-1.5">
-                  <span className="text-slate-400">OPTICAL:</span>
-                  <span className="text-blue-400 font-medium">Sony Starvis IMX678</span>
+                  <span className="text-[#9A8E7D]">OPTICAL:</span>
+                  <span className="text-[#D9BA76] font-medium">Sony Starvis IMX678</span>
                 </div>
                 <div className="text-white flex items-center justify-end gap-1.5">
-                  <span className="text-slate-400">RES:</span>
+                  <span className="text-[#9A8E7D]">RES:</span>
                   <span>3840×2160 UHD</span>
                 </div>
                 <div className="text-white flex items-center justify-end gap-1.5">
-                  <span className="text-slate-400">FPS:</span>
+                  <span className="text-[#9A8E7D]">FPS:</span>
                   <span className="text-emerald-400">59.84 CONST</span>
                 </div>
                 <div className="text-white flex items-center justify-end gap-1.5">
-                  <span className="text-slate-400">EXP:</span>
+                  <span className="text-[#9A8E7D]">EXP:</span>
                   <span>1/120s Auto (f/1.8)</span>
                 </div>
               </div>
@@ -1063,7 +1063,7 @@ export const AIStudioView: React.FC = () => {
                       }}
                     >
                       <div className="relative w-full h-full rounded border-2 border-emerald-400 bg-emerald-500/10 shadow-lg"></div>
-                      <div className="absolute -top-7 left-0 whitespace-nowrap bg-[#070e1c]/95 border border-emerald-400 px-2.5 py-0.5 rounded shadow flex items-center gap-1.5 font-mono text-[11px]">
+                      <div className="absolute -top-7 left-0 whitespace-nowrap bg-[#0E0C0A]/95 border border-emerald-400 px-2.5 py-0.5 rounded shadow flex items-center gap-1.5 font-mono text-[11px]">
                         <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span className="text-white font-bold">{livePrediction.sign_name}</span>
                         <span className="text-emerald-400 font-bold">{livePrediction.confidence}%</span>
@@ -1085,12 +1085,12 @@ export const AIStudioView: React.FC = () => {
                         height: `${heightPct}%`,
                       }}
                     >
-                      <div className="relative w-full h-full rounded-sm shadow-[0_0_20px_rgba(16,185,129,0.7)] bg-emerald-500/15 border-2 border-emerald-400"></div>
-                      <div className="absolute -top-8 left-0 whitespace-nowrap bg-[#070e1c]/95 border border-emerald-400 backdrop-blur-lg px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 font-mono text-[11px]">
+                      <div className="relative w-full h-full rounded-sm shadow-[0_0_20px_rgba(79,160,123,0.7)] bg-emerald-500/15 border-2 border-emerald-400"></div>
+                      <div className="absolute -top-8 left-0 whitespace-nowrap bg-[#0E0C0A]/95 border border-emerald-400 backdrop-blur-lg px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 font-mono text-[11px]">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         <span className="text-white font-semibold">[{livePrediction.sign_name}]</span>
                         <span className="text-emerald-400 font-bold">{livePrediction.confidence}%</span>
-                        <span className="text-slate-400">• Confirmed</span>
+                        <span className="text-[#9A8E7D]">• Confirmed</span>
                       </div>
                     </div>
                   );
@@ -1100,18 +1100,18 @@ export const AIStudioView: React.FC = () => {
                 // Default Simulated Dashcam Reticle
                 return (
                   <div className="absolute top-[28%] left-[44%] w-[18%] aspect-square pointer-events-auto cursor-pointer group/box transition-all">
-                    <div className="relative w-full h-full rounded-sm shadow-[0_0_14px_rgba(34,211,238,0.5)] bg-cyan-500/10 border border-cyan-400/40">
-                      <span className="absolute -top-0.5 -left-0.5 w-3 h-3 border-t-2 border-l-2 border-cyan-400"></span>
-                      <span className="absolute -top-0.5 -right-0.5 w-3 h-3 border-t-2 border-r-2 border-cyan-400"></span>
-                      <span className="absolute -bottom-0.5 -left-0.5 w-3 h-3 border-b-2 border-l-2 border-cyan-400"></span>
-                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-b-2 border-r-2 border-cyan-400"></span>
+                    <div className="relative w-full h-full rounded-sm shadow-[0_0_14px_rgba(201,164,92,0.5)] bg-[#C9A45C]/10 border border-[#E2C27D]/40">
+                      <span className="absolute -top-0.5 -left-0.5 w-3 h-3 border-t-2 border-l-2 border-[#E2C27D]"></span>
+                      <span className="absolute -top-0.5 -right-0.5 w-3 h-3 border-t-2 border-r-2 border-[#E2C27D]"></span>
+                      <span className="absolute -bottom-0.5 -left-0.5 w-3 h-3 border-b-2 border-l-2 border-[#E2C27D]"></span>
+                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-b-2 border-r-2 border-[#E2C27D]"></span>
                       <div className="absolute inset-0 m-auto w-2 h-2 rounded-full bg-cyan-400/80 animate-ping"></div>
                     </div>
-                    <div className="absolute -top-8 -left-4 whitespace-nowrap bg-[#070e1c]/95 border border-cyan-400/40 backdrop-blur-lg px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 font-mono text-[11px]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    <div className="absolute -top-8 -left-4 whitespace-nowrap bg-[#0E0C0A]/95 border border-[#E2C27D]/40 backdrop-blur-lg px-2.5 py-1 rounded shadow-lg flex items-center gap-1.5 font-mono text-[11px]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#E2C27D]"></span>
                       <span className="text-white font-semibold">[{livePrediction.sign_name}]</span>
                       <span className="text-emerald-400">{livePrediction.confidence}%</span>
-                      <span className="text-slate-400">• ~18m</span>
+                      <span className="text-[#9A8E7D]">• ~18m</span>
                     </div>
                   </div>
                 );
@@ -1120,7 +1120,7 @@ export const AIStudioView: React.FC = () => {
 
             {/* Bottom Scrubber for Simulated Video Player Only */}
             {activeMode === 'stream' && (
-              <div className="absolute bottom-3 inset-x-3 bg-[#070e1c]/80 border border-white/10 backdrop-blur-xl px-4 py-2 rounded-xl flex items-center justify-between shadow-lg">
+              <div className="absolute bottom-3 inset-x-3 bg-[#0E0C0A]/80 border border-[#C9A45C]/18 backdrop-blur-xl px-4 py-2 rounded-xl flex items-center justify-between shadow-lg">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setIsPlaying(!isPlaying)}
@@ -1131,14 +1131,14 @@ export const AIStudioView: React.FC = () => {
                     </span>
                   </button>
                   <div className="h-4 w-px bg-white/10"></div>
-                  <span className="font-mono text-xs text-cyan-400 font-semibold">
+                  <span className="font-mono text-xs text-[#E2C27D] font-semibold">
                     00:02:18.420
                   </span>
-                  <span className="font-mono text-xs text-slate-400">/ 00:04:30.000</span>
+                  <span className="font-mono text-xs text-[#9A8E7D]">/ 00:04:30.000</span>
                 </div>
 
                 <div className="flex items-center gap-3 font-mono text-xs">
-                  <span className="text-slate-400">FRAME</span>
+                  <span className="text-[#9A8E7D]">FRAME</span>
                   <span className="text-white font-semibold bg-white/10 px-2 py-0.5 rounded">
                     04,289
                   </span>
@@ -1149,17 +1149,17 @@ export const AIStudioView: React.FC = () => {
 
           {/* WEBCAM VOICE ALERT STRIP (Placed below video, never blocking the camera) */}
           {activeMode === 'webcam' && lastVoiceSpoken && (
-            <div className="bg-[#10203B]/95 border border-cyan-400/40 backdrop-blur-xl p-3.5 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all">
+            <div className="bg-[#161310]/95 border border-[#E2C27D]/40 backdrop-blur-xl p-3.5 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#C9A45C]/18 border border-[#E2C27D]/40 flex items-center justify-center text-[#E2C27D] shrink-0">
                   <span className="material-symbols-outlined text-xl">volume_up</span>
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-cyan-400 uppercase font-bold tracking-wider">
+                    <span className="font-mono text-[11px] text-[#E2C27D] uppercase font-bold tracking-wider">
                       PC WEBCAM VOICE ALERT • [{lastVoiceSpoken.lang.toUpperCase()}]
                     </span>
-                    <span className="font-mono text-[10px] text-slate-400 truncate">{lastVoiceSpoken.signName}</span>
+                    <span className="font-mono text-[10px] text-[#9A8E7D] truncate">{lastVoiceSpoken.signName}</span>
                   </div>
                   <p className="font-body-sm text-xs text-white font-medium truncate sm:whitespace-normal">
                     "{lastVoiceSpoken.text}"
@@ -1168,7 +1168,7 @@ export const AIStudioView: React.FC = () => {
               </div>
               <button
                 onClick={() => speechService.speak(lastVoiceSpoken.text, 'WARNING', lastVoiceSpoken.lang, 'MANUAL')}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-cyan-300 transition-colors flex items-center gap-1.5 border border-cyan-400/30 cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-[#ECCF8E] transition-colors flex items-center gap-1.5 border border-[#E2C27D]/30 cursor-pointer shrink-0"
                 title="Re-play Voice Announcement"
               >
                 <span className="material-symbols-outlined text-sm">replay</span>
@@ -1177,16 +1177,16 @@ export const AIStudioView: React.FC = () => {
             </div>
           )}
 
-          {/* DEDICATED WEBCAM CONTROL BAR (Continuous autonomous live telemetry) */}
+          {/* DEDICATED WEBCAM CONTROL BAR (Continuous autonomous live info) */}
           {activeMode === 'webcam' && (
-            <div className="bg-[#10203B]/90 border border-cyan-500/30 backdrop-blur-xl p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl">
+            <div className="bg-[#161310]/90 border border-[#C9A45C]/30 backdrop-blur-xl p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl">
               <div className="flex items-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${livePrediction?.is_confirmed ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400'}`}></span>
+                <span className={`w-3 h-3 rounded-full ${livePrediction?.is_confirmed ? 'bg-emerald-400 animate-pulse' : 'bg-[#E2C27D]'}`}></span>
                 <span className="font-mono text-sm text-white font-bold">
                   {livePrediction?.is_confirmed ? 'TARGET LOCKED & STATUTORY ALERT ACTIVE' : 'LIVE AUTONOMOUS ADAS SCANNING'}
                 </span>
-                <span className="text-slate-500 hidden sm:inline">•</span>
-                <span className="font-mono text-xs text-slate-300 hidden sm:inline">
+                <span className="text-[#827666] hidden sm:inline">•</span>
+                <span className="font-mono text-xs text-[#C9BFB0] hidden sm:inline">
                   {livePrediction?.is_confirmed ? `Detected: ${livePrediction.sign_name}` : 'Hold road sign in camera reticle for instant voice alert'}
                 </span>
               </div>
@@ -1195,15 +1195,15 @@ export const AIStudioView: React.FC = () => {
                 {livePrediction?.is_confirmed && livePrediction.raw_class_id >= 0 ? (
                   <button
                     onClick={() => speakWebcamDetection(livePrediction, true)}
-                    className="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold border border-emerald-400/40 transition-colors flex items-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.25)]"
+                    className="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold border border-emerald-400/40 transition-colors flex items-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(79,160,123,0.25)]"
                     title="Replay speech alert"
                   >
                     <span className="material-symbols-outlined text-base">volume_up</span>
                     <span>Replay Voice Alert</span>
                   </button>
                 ) : (
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-xs">
-                    <span className="material-symbols-outlined text-sm text-cyan-400 animate-spin">radar</span>
+                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1A150F]/80 border border-[#C9A45C]/30 text-[#ECCF8E] font-mono text-xs">
+                    <span className="material-symbols-outlined text-sm text-[#E2C27D] animate-spin">radar</span>
                     <span>Hands-Free Optical Sensor</span>
                   </div>
                 )}
@@ -1211,43 +1211,43 @@ export const AIStudioView: React.FC = () => {
             </div>
           )}
 
-          {/* Optical Telemetry Auxiliary Strip */}
+          {/* Optical Info Auxiliary Strip */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-[#10203B]/70 border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-sm">
+            <div className="bg-[#161310]/70 border border-[#C9A45C]/18 p-3 rounded-xl flex items-center justify-between shadow-sm">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] text-slate-400">VEHICLE SPEED</span>
+                <span className="font-mono text-[10px] text-[#9A8E7D]">VEHICLE SPEED</span>
                 <span className="font-mono text-lg text-white font-bold">
-                  {gpsNav.currentLocation.speedKmh.toFixed(1)} <span className="text-xs text-slate-400 font-normal">KM/H</span>
+                  {gpsNav.currentLocation.speedKmh.toFixed(1)} <span className="text-xs text-[#9A8E7D] font-normal">KM/H</span>
                 </span>
               </div>
               <span className="material-symbols-outlined text-emerald-400 text-2xl">speed</span>
             </div>
 
-            <div className="bg-[#10203B]/70 border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-sm">
+            <div className="bg-[#161310]/70 border border-[#C9A45C]/18 p-3 rounded-xl flex items-center justify-between shadow-sm">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] text-slate-400">GPS HEADING</span>
+                <span className="font-mono text-[10px] text-[#9A8E7D]">GPS HEADING</span>
                 <span className="font-mono text-lg text-white font-bold">
-                  {Math.round(gpsNav.currentLocation.headingDeg)}° <span className="text-xs text-slate-400 font-normal">{getCompassDirection(gpsNav.currentLocation.headingDeg)}</span>
+                  {Math.round(gpsNav.currentLocation.headingDeg)}° <span className="text-xs text-[#9A8E7D] font-normal">{getCompassDirection(gpsNav.currentLocation.headingDeg)}</span>
                 </span>
               </div>
-              <span className="material-symbols-outlined text-cyan-400 text-2xl">explore</span>
+              <span className="material-symbols-outlined text-[#E2C27D] text-2xl">explore</span>
             </div>
 
-            <div className="bg-[#10203B]/70 border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-sm">
+            <div className="bg-[#161310]/70 border border-[#C9A45C]/18 p-3 rounded-xl flex items-center justify-between shadow-sm">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] text-slate-400">ROAD GEOMETRY</span>
+                <span className="font-mono text-[10px] text-[#9A8E7D]">ROAD GEOMETRY</span>
                 <span className="font-mono text-sm text-white font-bold truncate max-w-[130px]" title={gpsNav.selectedCorridor?.name || 'NH-44 Outer Ring'}>
-                  {gpsNav.selectedCorridor?.name?.split(' ')[0] || 'NH-44'} <span className="text-xs text-slate-400 font-normal">+0.4°</span>
+                  {gpsNav.selectedCorridor?.name?.split(' ')[0] || 'NH-44'} <span className="text-xs text-[#9A8E7D] font-normal">+0.4°</span>
                 </span>
               </div>
-              <span className="material-symbols-outlined text-blue-400 text-2xl">alt_route</span>
+              <span className="material-symbols-outlined text-[#D9BA76] text-2xl">alt_route</span>
             </div>
 
-            <div className="bg-[#10203B]/70 border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-sm">
+            <div className="bg-[#161310]/70 border border-[#C9A45C]/18 p-3 rounded-xl flex items-center justify-between shadow-sm">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] text-slate-400">EDGE INFERENCE</span>
+                <span className="font-mono text-[10px] text-[#9A8E7D]">EDGE INFERENCE</span>
                 <span className="font-mono text-lg text-emerald-400 font-bold">
-                  {livePrediction?.inference_ms || 11.8} <span className="text-xs text-slate-400 font-normal">MS</span>
+                  {livePrediction?.inference_ms || 11.8} <span className="text-xs text-[#9A8E7D] font-normal">MS</span>
                 </span>
               </div>
               <span className="material-symbols-outlined text-emerald-400 text-2xl">bolt</span>
@@ -1255,9 +1255,9 @@ export const AIStudioView: React.FC = () => {
           </div>
 
           {/* Live Geolocation Access & Google Maps Integration */}
-          <div className="bg-[#10203B]/80 border border-cyan-500/30 backdrop-blur-xl rounded-2xl p-4 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="bg-[#161310]/80 border border-[#C9A45C]/30 backdrop-blur-xl rounded-2xl p-4 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full md:w-auto">
-              <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 shrink-0">
+              <div className="p-2.5 rounded-xl bg-[#C9A45C]/10 border border-[#C9A45C]/30 text-[#E2C27D] shrink-0">
                 <span className="material-symbols-outlined text-2xl">location_on</span>
               </div>
               <div className="flex flex-col min-w-0">
@@ -1268,35 +1268,35 @@ export const AIStudioView: React.FC = () => {
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${
                     useRealGps
                       ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 animate-pulse'
-                      : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                      : 'bg-[#C9A45C]/10 text-[#ECCF8E] border-[#C9A45C]/30'
                   }`}>
                     {useRealGps ? '● REAL DEVICE GPS' : 'CORRIDOR SIMULATOR'}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs text-slate-300 mt-1">
-                  <span className="text-cyan-300 font-semibold">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs text-[#C9BFB0] mt-1">
+                  <span className="text-[#ECCF8E] font-semibold">
                     {gpsNav.currentLocation.lat.toFixed(5)}° N, {gpsNav.currentLocation.lon.toFixed(5)}° E
                   </span>
-                  <span className="text-slate-500">|</span>
-                  <span className="text-slate-400">
+                  <span className="text-[#827666]">|</span>
+                  <span className="text-[#9A8E7D]">
                     Accuracy: <strong className="text-white">±{gpsNav.currentLocation.accuracyM.toFixed(1)}m</strong>
                   </span>
-                  <span className="text-slate-500">|</span>
-                  <span className="text-slate-400 truncate max-w-[220px]">
-                    Corridor: <strong className="text-white">{gpsNav.selectedCorridor?.name || 'NH-44 Outer Ring Road, Hyderabad'}</strong>
+                  <span className="text-[#827666]">|</span>
+                  <span className="text-[#9A8E7D] truncate max-w-[220px]">
+                    Road: <strong className="text-white">{gpsNav.selectedCorridor?.name || 'NH-44 Outer Ring Road, Hyderabad'}</strong>
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end">
-              {/* Toggle Real Device GPS vs Corridor */}
+              {/* Toggle Real Device GPS vs Road */}
               <button
                 onClick={toggleGpsMode}
                 className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 border ${
                   useRealGps
                     ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50 shadow-sm'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
+                    : 'bg-white/5 hover:bg-white/10 text-[#C9BFB0] border-[#C9A45C]/18'
                 }`}
                 title="Toggle Real Device Location Access"
               >
@@ -1309,7 +1309,7 @@ export const AIStudioView: React.FC = () => {
                 href={`https://www.google.com/maps?q=${gpsNav.currentLocation.lat},${gpsNav.currentLocation.lon}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-mono text-xs font-semibold shadow-md flex items-center gap-1.5 transition-all"
+                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#DFBE77] to-cyan-600 hover:from-[#C9A45C] hover:to-[#B08A3E] text-white font-mono text-xs font-semibold shadow-md flex items-center gap-1.5 transition-all"
                 title="Open exact vehicle position on Google Maps"
               >
                 <span className="material-symbols-outlined text-sm">map</span>
@@ -1322,12 +1322,12 @@ export const AIStudioView: React.FC = () => {
 
         {/* RIGHT: Elevated Sidecar Verification Glass Panel (Cols 4) */}
         <div className="lg:col-span-4 flex flex-col">
-          <div className="bg-[#10203B]/80 border border-white/10 backdrop-blur-2xl rounded-2xl p-6 shadow-xl flex flex-col justify-between h-full space-y-4">
+          <div className="bg-[#161310]/80 border border-[#C9A45C]/18 backdrop-blur-2xl rounded-2xl p-6 shadow-xl flex flex-col justify-between h-full space-y-4">
             <div className="space-y-4">
               {/* Glass Card Title & Tag */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-cyan-400 text-xl">fact_check</span>
+                  <span className="material-symbols-outlined text-[#E2C27D] text-xl">fact_check</span>
                   <span className="font-heading font-bold text-base text-white">
                     Active Detection Analysis
                   </span>
@@ -1336,21 +1336,21 @@ export const AIStudioView: React.FC = () => {
                   livePrediction?.is_confirmed
                     ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                     : livePrediction?.stage_step === 2
-                    ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
+                    ? 'bg-[#C9A45C]/18 text-[#E2C27D] border-[#C9A45C]/30'
                     : livePrediction?.stage_step === 1
                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
+                    : 'bg-[#221D17] text-[#9A8E7D] border-[#C9A45C]/22'
                 }`}>
                   {verifiedStatus || livePrediction?.stage_title || (livePrediction?.is_confirmed ? 'STAGE 3: CONFIRMED' : 'OPTICAL SCANNING')}
                 </span>
               </div>
 
               {/* 3-Stage Sequential Recognition Stepper: Analyze -> Search Records -> Alert / Info */}
-              <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#070e1c] rounded-xl border border-white/5">
+              <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#0E0C0A] rounded-xl border border-[#C9A45C]/12">
                 <div className={`p-2 rounded-lg border text-center font-mono transition-all ${
                   (livePrediction?.stage_step || 0) >= 1
                     ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
-                    : 'bg-white/5 border-white/5 text-slate-500'
+                    : 'bg-white/5 border-[#C9A45C]/12 text-[#827666]'
                 }`}>
                   <div className="text-[10px] font-bold tracking-wider">1. ANALYZE</div>
                   <div className="text-[9px] truncate">
@@ -1360,8 +1360,8 @@ export const AIStudioView: React.FC = () => {
 
                 <div className={`p-2 rounded-lg border text-center font-mono transition-all ${
                   (livePrediction?.stage_step || 0) >= 2
-                    ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-300'
-                    : 'bg-white/5 border-white/5 text-slate-500'
+                    ? 'bg-[#C9A45C]/14 border-[#E2C27D]/50 text-[#ECCF8E]'
+                    : 'bg-white/5 border-[#C9A45C]/12 text-[#827666]'
                 }`}>
                   <div className="text-[10px] font-bold tracking-wider">2. RECORDS</div>
                   <div className="text-[9px] truncate">
@@ -1372,7 +1372,7 @@ export const AIStudioView: React.FC = () => {
                 <div className={`p-2 rounded-lg border text-center font-mono transition-all ${
                   (livePrediction?.stage_step || 0) >= 3
                     ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-                    : 'bg-white/5 border-white/5 text-slate-500'
+                    : 'bg-white/5 border-[#C9A45C]/12 text-[#827666]'
                 }`}>
                   <div className="text-[10px] font-bold tracking-wider">
                     {livePrediction?.alert_type === 'INFO' ? '3. INFO' : '3. ALERT'}
@@ -1384,12 +1384,12 @@ export const AIStudioView: React.FC = () => {
               </div>
 
               {/* Graphic Display: Identified Sign Canvas */}
-              <div className="bg-[#070e1c] border border-white/5 rounded-xl p-4 flex items-center gap-4 shadow-inner">
+              <div className="bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-xl p-4 flex items-center gap-4 shadow-inner">
                 {/* Rendered Sign Graphic or Optical Radar */}
                 {livePrediction && livePrediction.raw_class_id >= 0 ? (
-                  <div className="relative w-20 h-20 shrink-0 flex items-center justify-center bg-[#0b172a] rounded-xl border border-white/10 p-1 overflow-hidden shadow-md">
-                    <img
-                      src={livePrediction.image_url || '/signs/000.png'}
+                  <div className="relative w-20 h-20 shrink-0 flex items-center justify-center bg-[#0b172a] rounded-xl border border-[#C9A45C]/18 p-1 overflow-hidden shadow-md">
+                    <img loading="lazy" decoding="async"
+                      src={livePrediction.image_url || '/signs/000.webp'}
                       alt={livePrediction.sign_name || 'Traffic Sign'}
                       className="w-full h-full object-contain drop-shadow"
                       onError={(e: any) => {
@@ -1398,16 +1398,16 @@ export const AIStudioView: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <div className="relative w-20 h-20 shrink-0 flex items-center justify-center bg-cyan-950/20 rounded-xl border border-cyan-500/30 overflow-hidden shadow-inner">
-                    <div className="w-10 h-10 rounded-full border border-dashed border-cyan-400 animate-spin flex items-center justify-center">
-                      <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                  <div className="relative w-20 h-20 shrink-0 flex items-center justify-center bg-cyan-950/20 rounded-xl border border-[#C9A45C]/30 overflow-hidden shadow-inner">
+                    <div className="w-10 h-10 rounded-full border border-dashed border-[#E2C27D] animate-spin flex items-center justify-center">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#E2C27D]"></span>
                     </div>
                   </div>
                 )}
 
                 {/* Metadata beside sign */}
                 <div className="flex flex-col min-w-0">
-                  <span className="font-mono text-[9px] text-slate-400 uppercase">
+                  <span className="font-mono text-[9px] text-[#9A8E7D] uppercase">
                     {livePrediction && livePrediction.raw_class_id >= 0
                       ? `${livePrediction.category || 'MANDATORY'} SIGN #${String(livePrediction.raw_class_id).padStart(3, '0')}`
                       : 'OPTICAL DETECTOR STANDBY'}
@@ -1417,7 +1417,7 @@ export const AIStudioView: React.FC = () => {
                       ? (livePrediction.class_id || 'IRC67')
                       : 'Searching for Signs...'}
                   </span>
-                  <span className="font-body-sm text-xs text-slate-300 mt-0.5">
+                  <span className="font-body-sm text-xs text-[#C9BFB0] mt-0.5">
                     {livePrediction && livePrediction.raw_class_id >= 0
                       ? (webcamLang === 'te' && livePrediction.name_te
                           ? livePrediction.name_te
@@ -1427,7 +1427,7 @@ export const AIStudioView: React.FC = () => {
                       : 'Align road sign or screen inside camera reticle'}
                   </span>
                   {livePrediction && livePrediction.raw_class_id >= 0 && webcamLang !== 'en' && (
-                    <span className="font-mono text-[10px] text-slate-400">
+                    <span className="font-mono text-[10px] text-[#9A8E7D]">
                       {livePrediction.sign_name}
                     </span>
                   )}
@@ -1437,20 +1437,20 @@ export const AIStudioView: React.FC = () => {
                         <span className={`font-semibold ${livePrediction.is_confirmed ? 'text-emerald-400' : 'text-amber-400'}`}>
                           {livePrediction.confidence || 0}% Conf
                         </span>
-                        <span className="text-slate-400">• {livePrediction.is_confirmed ? 'Target Locked' : 'Acquiring'}</span>
+                        <span className="text-[#9A8E7D]">• {livePrediction.is_confirmed ? 'Target Locked' : 'Acquiring'}</span>
                       </>
                     ) : (
-                      <span className="text-cyan-400 font-semibold">• Optical Radar Ready</span>
+                      <span className="text-[#E2C27D] font-semibold">• Optical Radar Ready</span>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Webcam Voice Alert Avionics Status Card */}
-              <div className="bg-[#070e1c] border border-cyan-500/30 rounded-xl p-3.5 space-y-2.5 shadow-lg">
+              {/* Webcam Voice Alert Helper Status Card */}
+              <div className="bg-[#0E0C0A] border border-[#C9A45C]/30 rounded-xl p-3.5 space-y-2.5 shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-cyan-400 text-lg">record_voice_over</span>
+                    <span className="material-symbols-outlined text-[#E2C27D] text-lg">record_voice_over</span>
                     <span className="font-mono text-xs text-white font-bold uppercase tracking-wider">
                       Webcam Voice Alert System
                     </span>
@@ -1458,7 +1458,7 @@ export const AIStudioView: React.FC = () => {
                   <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
                     voiceAlertsEnabled
                       ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                      : 'bg-slate-700/40 text-slate-400 border-slate-600'
+                      : 'bg-slate-700/40 text-[#9A8E7D] border-slate-600'
                   }`}>
                     {voiceAlertsEnabled ? 'VOICE ARMED' : 'MUTED'}
                   </span>
@@ -1466,7 +1466,7 @@ export const AIStudioView: React.FC = () => {
 
                 <div className="flex flex-col gap-2 pt-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center bg-[#10203B] p-0.5 rounded-lg border border-white/10 text-xs font-mono">
+                    <div className="flex items-center bg-[#161310] p-0.5 rounded-lg border border-[#C9A45C]/18 text-xs font-mono">
                       {(['all', 'en', 'te', 'hi'] as AlertLanguage[]).map((lang) => (
                         <button
                           key={lang}
@@ -1476,8 +1476,8 @@ export const AIStudioView: React.FC = () => {
                           }}
                           className={`px-2 py-1 rounded text-xs transition-all ${
                             webcamLang === lang
-                              ? 'bg-cyan-500 text-slate-950 font-bold shadow'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-[#C9A45C] text-[#120F0B] font-bold shadow'
+                              : 'text-[#9A8E7D] hover:text-white'
                           }`}
                           title={lang === 'all' ? 'Sequential Multilingual (English -> Telugu -> Hindi)' : `Speak in ${lang}`}
                         >
@@ -1494,7 +1494,7 @@ export const AIStudioView: React.FC = () => {
                           speechService.testVoiceOutput((l) => setActiveSpeakingLang(l));
                         }
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 text-xs font-mono flex items-center gap-1.5 transition-all shadow-sm"
+                      className="px-2.5 py-1 rounded-lg bg-[#C9A45C]/14 hover:bg-cyan-500/25 text-[#ECCF8E] border border-[#E2C27D]/40 text-xs font-mono flex items-center gap-1.5 transition-all shadow-sm"
                       title="Trigger immediate sequential voice announcement"
                     >
                       <span className="material-symbols-outlined text-sm">volume_up</span>
@@ -1504,21 +1504,21 @@ export const AIStudioView: React.FC = () => {
 
                   {/* Active Sequential Spoken Language Flow */}
                   {activeSpeakingLang && (
-                    <div className="bg-cyan-500/15 border border-cyan-400/50 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs font-mono text-cyan-300 animate-pulse">
+                    <div className="bg-[#C9A45C]/14 border border-[#E2C27D]/50 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-xs font-mono text-[#ECCF8E] animate-pulse">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span className="w-2 h-2 rounded-full bg-[#E2C27D] animate-ping"></span>
                         <span className="font-semibold text-[11px]">ACTIVE SPEECH:</span>
                       </div>
                       <div className="flex items-center gap-1.5 font-bold text-xs">
-                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'en' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-500'}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'en' ? 'bg-[#E2C27D] text-[#120F0B] shadow' : 'text-[#827666]'}`}>
                           EN
                         </span>
                         <span className="text-slate-600">➜</span>
-                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'te' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-500'}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'te' ? 'bg-[#E2C27D] text-[#120F0B] shadow' : 'text-[#827666]'}`}>
                           తెలుగు
                         </span>
                         <span className="text-slate-600">➜</span>
-                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'hi' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-500'}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${activeSpeakingLang === 'hi' ? 'bg-[#E2C27D] text-[#120F0B] shadow' : 'text-[#827666]'}`}>
                           हिंदी
                         </span>
                       </div>
@@ -1527,8 +1527,8 @@ export const AIStudioView: React.FC = () => {
                 </div>
 
                 {lastVoiceSpoken && (
-                  <div className="bg-[#10203B]/60 border border-white/5 rounded-lg p-2 font-mono text-[11px] text-slate-300">
-                    <span className="text-[10px] text-cyan-400 font-bold block mb-0.5">LAST SPOKEN:</span>
+                  <div className="bg-[#161310]/60 border border-[#C9A45C]/12 rounded-lg p-2 font-mono text-[11px] text-[#C9BFB0]">
+                    <span className="text-[10px] text-[#E2C27D] font-bold block mb-0.5">LAST SPOKEN:</span>
                     "{lastVoiceSpoken.text}"
                   </div>
                 )}
@@ -1537,14 +1537,14 @@ export const AIStudioView: React.FC = () => {
               {/* Confidence Meter Visual */}
               <div className="space-y-1 font-mono text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">MODEL CERTAINTY SCORE</span>
-                  <span className="text-cyan-400 font-bold">
+                  <span className="text-[#9A8E7D]">MODEL CERTAINTY SCORE</span>
+                  <span className="text-[#E2C27D] font-bold">
                     {livePrediction?.confidence || 0}% {livePrediction?.is_confirmed ? '(Fast Lock: Active)' : '(Target Lock)'}
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden p-0.5">
+                <div className="w-full h-2 rounded-full bg-[#221D17] overflow-hidden p-0.5">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-200"
+                    className="h-full rounded-full bg-gradient-to-r from-[#C9A45C] via-[#E2C27D] to-emerald-400 shadow-[0_0_8px_rgba(201,164,92,0.8)] transition-all duration-200"
                     style={{ width: `${Math.min(100, Math.max(0, livePrediction?.confidence || 0))}%` }}
                   ></div>
                 </div>
@@ -1552,22 +1552,22 @@ export const AIStudioView: React.FC = () => {
 
               {/* Top 5 Probability Breakdown */}
               {livePrediction?.top5 && livePrediction.top5.length > 0 && (
-                <div className="bg-[#070e1c] border border-white/5 rounded-xl p-3 space-y-2">
-                  <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+                <div className="bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-xl p-3 space-y-2">
+                  <span className="font-mono text-[10px] text-[#9A8E7D] uppercase tracking-wider block">
                     NEURAL CLASSIFIER PROBABILITIES (TOP 5)
                   </span>
                   <div className="space-y-1.5">
                     {livePrediction.top5.map((t: any, idx: number) => (
                       <div key={idx} className="space-y-0.5">
                         <div className="flex justify-between text-[11px] font-mono">
-                          <span className="text-slate-300 truncate max-w-[210px]">
+                          <span className="text-[#C9BFB0] truncate max-w-[210px]">
                             #{String(t.class_id).padStart(3, '0')} {t.class_name}
                           </span>
-                          <span className={`font-bold ${idx === 0 ? 'text-cyan-400' : 'text-slate-400'}`}>
+                          <span className={`font-bold ${idx === 0 ? 'text-[#E2C27D]' : 'text-[#9A8E7D]'}`}>
                             {t.percentage.toFixed(1)}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-[#221D17] overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-150 ${
                               idx === 0 ? 'bg-gradient-to-r from-cyan-400 to-emerald-400' : 'bg-slate-600'
@@ -1581,41 +1581,41 @@ export const AIStudioView: React.FC = () => {
                 </div>
               )}
 
-              {/* Detailed Telemetry Properties Matrix */}
-              <div className="bg-[#070e1c] border border-white/5 rounded-xl p-3 space-y-1.5 font-mono text-xs">
-                <div className="flex justify-between py-1 border-b border-white/5">
-                  <span className="text-slate-400">STATUTORY FINE:</span>
-                  <span className="text-amber-400 font-semibold">{livePrediction?.penalty_info || 'Statutory rules apply'}</span>
+              {/* Detailed Info Properties Matrix */}
+              <div className="bg-[#0E0C0A] border border-[#C9A45C]/12 rounded-xl p-3 space-y-1.5 font-mono text-xs">
+                <div className="flex justify-between py-1 border-b border-[#C9A45C]/12">
+                  <span className="text-[#9A8E7D]">STATUTORY FINE:</span>
+                  <span className="text-amber-400 font-semibold">{livePrediction?.penalty_info || 'Traffic rules apply'}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-white/5">
-                  <span className="text-slate-400">LEGAL SECTION:</span>
-                  <span className="text-blue-400 font-semibold">{livePrediction?.legal_reference || 'Sec 119 / 177 MV Act'}</span>
+                <div className="flex justify-between py-1 border-b border-[#C9A45C]/12">
+                  <span className="text-[#9A8E7D]">LEGAL SECTION:</span>
+                  <span className="text-[#D9BA76] font-semibold">{livePrediction?.legal_reference || 'Sec 119 / 177 MV Act'}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-white/5">
-                  <span className="text-slate-400">REQUIRED ACTION:</span>
+                <div className="flex justify-between py-1 border-b border-[#C9A45C]/12">
+                  <span className="text-[#9A8E7D]">REQUIRED ACTION:</span>
                   <span className="text-white text-right max-w-[220px] truncate" title={livePrediction?.meaning}>
                     {(webcamLang === 'te' && livePrediction?.meaning_te
                       ? livePrediction.meaning_te
                       : webcamLang === 'hi' && livePrediction?.meaning_hi
                       ? livePrediction.meaning_hi
-                      : livePrediction?.meaning) || 'Observe statutory regulations.'}
+                      : livePrediction?.meaning) || 'Observe official regulations.'}
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-400">TARGET DISTANCE:</span>
+                  <span className="text-[#9A8E7D]">TARGET DISTANCE:</span>
                   <span className="text-emerald-400">{livePrediction?.distance_est || '~14m'}</span>
                 </div>
               </div>
 
               {/* Review Action Buttons */}
               <div className="space-y-2 pt-1">
-                <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+                <span className="font-mono text-[10px] text-[#9A8E7D] uppercase tracking-wider block">
                   HUMAN OPERATOR VERIFICATION
                 </span>
 
                 <button
                   onClick={() => setVerifiedStatus('VERIFIED_HUMAN')}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-[0_0_16px_rgba(16,185,129,0.4)]"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#120F0B] font-bold text-xs transition-all shadow-[0_0_16px_rgba(79,160,123,0.4)]"
                 >
                   <span className="material-symbols-outlined text-base">check_circle</span>
                   <span>Confirm Detection (Commit to Record)</span>
@@ -1647,32 +1647,32 @@ export const AIStudioView: React.FC = () => {
       {/* Backend API Connection Modal */}
       {showApiModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#10203B] border border-cyan-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="bg-[#161310] border border-[#C9A45C]/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#C9A45C]/18 pb-3">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-cyan-400">dns</span>
+                <span className="material-symbols-outlined text-[#E2C27D]">dns</span>
                 <h3 className="font-heading font-bold text-lg text-white">Backend API Server</h3>
               </div>
               <button
                 onClick={() => setShowApiModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-[#9A8E7D] hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
 
-            <p className="text-xs text-slate-300">
-              Set the live backend server URL for your AI model and voice features. If hosted on Render, paste your Render URL ending in <code className="text-cyan-300 bg-black/40 px-1 py-0.5 rounded">/api</code>.
+            <p className="text-xs text-[#C9BFB0]">
+              Set the live backend server URL for your AI model and voice features. If hosted on Render, paste your Render URL ending in <code className="text-[#ECCF8E] bg-black/40 px-1 py-0.5 rounded">/api</code>.
             </p>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-mono text-slate-400 uppercase">Live API Endpoint</label>
+              <label className="text-xs font-mono text-[#9A8E7D] uppercase">Live API Endpoint</label>
               <input
                 type="text"
                 value={customApiUrlInput}
                 onChange={(e) => setCustomApiUrlInput(e.target.value)}
                 placeholder="https://aerovision-api.onrender.com/api"
-                className="w-full bg-[#070e1c] border border-white/15 rounded-xl px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                className="w-full bg-[#0E0C0A] border border-[#C9A45C]/24 rounded-xl px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#E2C27D]"
               />
             </div>
 
@@ -1684,7 +1684,7 @@ export const AIStudioView: React.FC = () => {
                   toast.info('Reset API URL to default (/api)');
                   setShowApiModal(false);
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-mono text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl text-xs font-mono text-[#9A8E7D] hover:text-white transition-colors cursor-pointer"
               >
                 Reset Default
               </button>
@@ -1695,7 +1695,7 @@ export const AIStudioView: React.FC = () => {
                   toast.success('Connected to Backend API: ' + (cleaned || '/api'));
                   setShowApiModal(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-mono text-xs font-bold transition-all shadow-md cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] hover:from-cyan-400 hover:to-[#A9833C] text-[#120F0B] font-semibold font-mono text-xs font-bold transition-all shadow-md cursor-pointer"
               >
                 Save & Connect
               </button>

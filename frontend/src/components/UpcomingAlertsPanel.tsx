@@ -1,6 +1,6 @@
 // frontend/src/components/UpcomingAlertsPanel.tsx
 // ADAS HUD Upcoming Alerts Panel with Real-Time Distance Countdown,
-// Voice Controls, Speed Limit Badges, and Multi-Language Speech Telemetry.
+// Voice Controls, Speed Limit Badges, and Multi-Language Speech Info.
 
 import React, { useState } from 'react';
 import {
@@ -104,7 +104,7 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#C9A45C]/18 text-[#D9BA76] border border-[#C9A45C]/30">
             INFO
           </span>
         );
@@ -114,7 +114,7 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
   return (
     <div className="flex flex-col gap-4">
       {/* ── Active Status & Master Controls ─────────────────────────────────── */}
-      <div className="stitch-glass p-4 rounded-xl border border-white/10 shadow-lg flex flex-col gap-3">
+      <div className="stitch-glass p-4 rounded-xl border border-[#C9A45C]/18 shadow-lg flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div
@@ -129,9 +129,9 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             <span className="font-heading font-bold text-sm text-white">
               {navState.isActive
                 ? navState.isPaused
-                  ? 'NAVIGATION PAUSED'
-                  : 'ACTIVE ROAD NAVIGATION'
-                : 'NAVIGATION STANDBY'}
+                  ? 'TRIP PAUSED'
+                  : 'LIVE TRIP ACTIVE'
+                : 'READY TO START'}
             </span>
           </div>
 
@@ -139,7 +139,7 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             <button
               onClick={onOpenConfigModal}
               title="Configure Alert Thresholds"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition-colors"
+              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#C9BFB0] transition-colors"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -154,10 +154,10 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
           </div>
         </div>
 
-        {/* GPS Telemetry Sub-bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/5 text-[11px] font-mono">
-          <div className="flex items-center gap-1.5 text-slate-300">
-            <Radio className="w-3.5 h-3.5 text-cyan-400" />
+        {/* GPS Info Sub-bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#C9A45C]/12 text-[11px] font-mono">
+          <div className="flex items-center gap-1.5 text-[#C9BFB0]">
+            <Radio className="w-3.5 h-3.5 text-[#E2C27D]" />
             <span>GPS: </span>
             <span
               className={`font-bold ${
@@ -170,14 +170,14 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-300">
-            <Compass className="w-3.5 h-3.5 text-blue-400" />
+          <div className="flex items-center gap-1.5 text-[#C9BFB0]">
+            <Compass className="w-3.5 h-3.5 text-[#D9BA76]" />
             <span>HEADING: </span>
             <span className="text-white font-bold">{Math.round(navState.currentLocation.headingDeg)}°</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-300">
-            <Navigation className="w-3.5 h-3.5 text-purple-400" />
+          <div className="flex items-center gap-1.5 text-[#C9BFB0]">
+            <Navigation className="w-3.5 h-3.5 text-[#D4B574]" />
             <span>ROUTE: </span>
             <span
               className={`font-bold ${
@@ -188,22 +188,22 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-300">
-            <Clock className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="flex items-center gap-1.5 text-[#C9BFB0]">
+            <Clock className="w-3.5 h-3.5 text-[#D4B574]" />
             <span>SPEED: </span>
-            <span className="text-cyan-300 font-bold">{Math.round(navState.currentLocation.speedKmh)} km/h</span>
+            <span className="text-[#ECCF8E] font-bold">{Math.round(navState.currentLocation.speedKmh)} km/h</span>
           </div>
         </div>
       </div>
 
       {/* ── Primary Spotlight: Next Upcoming Traffic Sign ───────────────────── */}
-      <div className="titanium-panel p-5 rounded-2xl border border-white/10 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-blue-600/20 via-cyan-500/10 to-transparent rounded-full blur-2xl pointer-events-none" />
+      <div className="titanium-panel p-5 rounded-2xl border border-[#C9A45C]/18 relative overflow-hidden shadow-2xl">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-[#C9A45C]/14 via-[#9A7836]/8 to-transparent rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-              NEXT UPCOMING ADAS RESTRICTION
+            <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-[#9A8E7D] font-semibold">
+              NEXT ROAD SIGN AHEAD
             </span>
           </div>
           {next && getUrgencyBadge(next.urgency)}
@@ -216,12 +216,12 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
               <div
                 className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold shadow-lg border-2 shrink-0 ${
                   next.sign.speed_limit
-                    ? 'bg-white text-slate-900 border-red-600'
+                    ? 'bg-white text-[#120F0B] border-red-600'
                     : next.urgency === 'CRITICAL'
                     ? 'bg-red-500/20 text-red-400 border-red-500/40'
                     : next.urgency === 'WARNING'
                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                    : 'bg-blue-500/20 text-blue-400 border-blue-500/40'
+                    : 'bg-[#C9A45C]/18 text-[#D9BA76] border-[#C9A45C]/40'
                 }`}
               >
                 {next.sign.speed_limit ? (
@@ -239,14 +239,14 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
               </div>
 
               <div>
-                <h3 className="font-heading font-black text-xl text-white tracking-tight">
+                <h3 className="font-heading font-semibold text-xl text-white tracking-tight">
                   {next.sign.sign_name}
                 </h3>
-                <p className="text-xs text-slate-400 line-clamp-1">
+                <p className="text-xs text-[#9A8E7D] line-clamp-1">
                   {next.sign.road_name} {next.sign.road_segment ? `• ${next.sign.road_segment}` : ''}
                 </p>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-[#C9BFB0] border border-[#C9A45C]/18">
                     {next.sign.category}
                   </span>
                   {next.sign.verification_status === 'VERIFIED' ? (
@@ -265,34 +265,34 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             </div>
 
             {/* Distance Countdown & ETA Metrics */}
-            <div className="flex sm:flex-col items-baseline sm:items-end justify-between w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-white/5">
+            <div className="flex sm:flex-col items-baseline sm:items-end justify-between w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-[#C9A45C]/12">
               <div className="text-right">
-                <span className="font-mono text-3xl font-black text-electric-cyan tracking-tight">
+                <span className="font-mono text-3xl font-black text-[#E2C27D] tracking-tight">
                   {formatDistance(next.distance_m)}
                 </span>
-                <span className="block text-[11px] font-mono text-slate-400">
+                <span className="block text-[11px] font-mono text-[#9A8E7D]">
                   ETA: <span className="text-white font-semibold">{formatEta(next.eta_seconds)}</span>
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-slate-400 sm:mt-1">
-                Trigger: <span className="text-blue-300 font-bold">{next.alert_stage}</span>
+              <span className="text-[10px] font-mono text-[#9A8E7D] sm:mt-1">
+                Trigger: <span className="text-[#E8CF96] font-bold">{next.alert_stage}</span>
               </span>
             </div>
           </div>
         ) : (
-          <div className="py-6 text-center text-slate-400 text-sm">
+          <div className="py-6 text-center text-[#9A8E7D] text-sm">
             <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2 opacity-80" />
-            <p className="font-semibold text-white">Roadway Corridor Clear</p>
-            <p className="text-xs text-slate-400">No verified traffic signs or restrictions within current lookahead.</p>
+            <p className="font-semibold text-white">Road Looks Clear</p>
+            <p className="text-xs text-[#9A8E7D]">No upcoming road signs right now.</p>
           </div>
         )}
 
         {/* Dynamic Voice Prompt Broadcast Banner */}
         {next && (
-          <div className="mt-4 p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs">
+          <div className="mt-4 p-3 rounded-xl bg-white/5 border border-[#C9A45C]/12 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-cyan-400 shrink-0" />
-              <span className="text-slate-300 font-mono text-[11px]">
+              <Volume2 className="w-4 h-4 text-[#E2C27D] shrink-0" />
+              <span className="text-[#C9BFB0] font-mono text-[11px]">
                 <strong className="text-white font-sans">Voice Advisory:</strong> &ldquo;{next.speech_text}&rdquo;
               </span>
             </div>
@@ -300,15 +300,15 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
         )}
       </div>
 
-      {/* ── Voice Engine Controls & Audio Telemetry ─────────────────────────── */}
-      <div className="stitch-glass p-4 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
+      {/* ── Voice Engine Controls & Audio Info ─────────────────────────── */}
+      <div className="stitch-glass p-4 rounded-xl border border-[#C9A45C]/18 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={toggleVoice}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               speechSettings.enabled
-                ? 'bg-blue-600 text-white shadow-[0_0_12px_rgba(59,130,246,0.4)]'
-                : 'bg-white/10 text-slate-400 hover:text-white'
+                ? 'bg-[#C9A45C] text-white shadow-[0_0_12px_rgba(201,164,92,0.4)]'
+                : 'bg-white/10 text-[#9A8E7D] hover:text-white'
             }`}
           >
             {speechSettings.enabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -316,15 +316,15 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
           </button>
 
           {/* Language Selector */}
-          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/5 text-xs font-mono">
+          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-[#C9A45C]/12 text-xs font-mono">
             {(['en', 'te', 'hi'] as AlertLanguage[]).map((lang) => (
               <button
                 key={lang}
                 onClick={() => changeLanguage(lang)}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   speechSettings.language === lang
-                    ? 'bg-cyan-500 text-slate-950 font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#C9A45C] text-[#120F0B] font-bold'
+                    : 'text-[#9A8E7D] hover:text-white'
                 }`}
               >
                 {lang === 'en' ? 'EN' : lang === 'te' ? 'తెలుగు' : 'हिंदी'}
@@ -339,35 +339,35 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             disabled={testPlaying}
             className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5"
           >
-            <Volume2 className={`w-3.5 h-3.5 ${testPlaying ? 'animate-bounce text-cyan-400' : ''}`} />
+            <Volume2 className={`w-3.5 h-3.5 ${testPlaying ? 'animate-bounce text-[#E2C27D]' : ''}`} />
             <span>{testPlaying ? 'Speaking...' : 'Test Voice Output'}</span>
           </button>
         </div>
       </div>
 
-      {/* ── Last Spoken Transcript Telemetry ───────────────────────────────── */}
+      {/* ── Last Spoken Transcript Info ───────────────────────────────── */}
       {navState.lastSpokenAlert && (
-        <div className="px-4 py-2.5 rounded-xl bg-blue-950/40 border border-blue-500/20 text-xs font-mono flex items-center justify-between">
+        <div className="px-4 py-2.5 rounded-xl bg-[#1A150F]/80 border border-[#C9A45C]/22 text-xs font-mono flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-            <span className="text-slate-400">LAST ANNOUNCEMENT:</span>
+            <Radio className="w-3.5 h-3.5 text-[#E2C27D] animate-pulse" />
+            <span className="text-[#9A8E7D]">LAST ANNOUNCEMENT:</span>
             <span className="text-white font-sans font-semibold line-clamp-1">
               &ldquo;{navState.lastSpokenAlert.text}&rdquo;
             </span>
           </div>
-          <span className="text-[10px] text-slate-400 shrink-0">
+          <span className="text-[10px] text-[#9A8E7D] shrink-0">
             {new Date(navState.lastSpokenAlert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
         </div>
       )}
 
       {/* ── Chronological Route Alerts Queue ────────────────────────────────── */}
-      <div className="stitch-glass p-4 rounded-xl border border-white/10 flex flex-col gap-3">
+      <div className="stitch-glass p-4 rounded-xl border border-[#C9A45C]/18 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+          <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-[#9A8E7D] font-semibold">
             ALL UPCOMING SIGNS ALONG ROUTE ({navState.upcomingAlerts.length})
           </span>
-          <span className="text-[11px] font-mono text-slate-400">Route Corridor Order</span>
+          <span className="text-[11px] font-mono text-[#9A8E7D]">Order on Your Road</span>
         </div>
 
         {navState.upcomingAlerts.length > 0 ? (
@@ -377,24 +377,24 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
                 key={`${item.sign.id}-${idx}`}
                 className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
                   item.alert_stage === 'PASSED'
-                    ? 'bg-white/5 border-white/5 opacity-50'
+                    ? 'bg-white/5 border-[#C9A45C]/12 opacity-50'
                     : item.alert_stage === 'IMMEDIATE_100M'
                     ? 'bg-red-500/10 border-red-500/30'
                     : item.alert_stage === 'PRIMARY_200M'
-                    ? 'bg-blue-500/10 border-blue-500/30'
-                    : 'bg-[#0f172a]/70 border-white/5 hover:border-white/10'
+                    ? 'bg-[#C9A45C]/10 border-[#C9A45C]/30'
+                    : 'bg-[#14110E]/70 border-[#C9A45C]/12 hover:border-[#C9A45C]/18'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
                       item.sign.speed_limit
-                        ? 'bg-white text-slate-900 border border-red-600'
+                        ? 'bg-white text-[#120F0B] border border-red-600'
                         : item.urgency === 'CRITICAL'
                         ? 'bg-red-500/20 text-red-400'
                         : item.urgency === 'WARNING'
                         ? 'bg-amber-500/20 text-amber-400'
-                        : 'bg-blue-500/20 text-blue-400'
+                        : 'bg-[#C9A45C]/18 text-[#D9BA76]'
                     }`}
                   >
                     {item.sign.speed_limit ? item.sign.speed_limit : item.urgency === 'CRITICAL' ? '!' : 'ℹ'}
@@ -405,15 +405,15 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
                       <span className="font-heading font-bold text-sm text-white">{item.sign.sign_name}</span>
                       {getUrgencyBadge(item.urgency)}
                     </div>
-                    <p className="text-[11px] text-slate-400 line-clamp-1">{item.sign.road_name}</p>
+                    <p className="text-[11px] text-[#9A8E7D] line-clamp-1">{item.sign.road_name}</p>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="font-mono text-sm font-bold text-cyan-300 block">
+                  <span className="font-mono text-sm font-bold text-[#ECCF8E] block">
                     {item.alert_stage === 'PASSED' ? 'PASSED' : formatDistance(item.distance_m)}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] font-mono text-[#9A8E7D]">
                     {item.alert_stage === 'PASSED' ? 'Passed' : formatEta(item.eta_seconds)}
                   </span>
                 </div>
@@ -421,17 +421,17 @@ export const UpcomingAlertsPanel: React.FC<UpcomingAlertsPanelProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-400 py-3 text-center">No upcoming signs found along current route path.</p>
+          <p className="text-xs text-[#9A8E7D] py-3 text-center">No upcoming signs found along current route path.</p>
         )}
       </div>
 
       {/* ── Drive Simulation Controls ───────────────────────────────────────── */}
-      <div className="stitch-glass p-4 rounded-xl border border-white/10 flex flex-col gap-3">
+      <div className="stitch-glass p-4 rounded-xl border border-[#C9A45C]/18 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-            DESKTOP SIMULATOR & TIME CONTROLS
+          <span className="font-telemetry-sm text-[11px] uppercase tracking-wider text-[#9A8E7D] font-semibold">
+            TEST DRIVE CONTROLS
           </span>
-          <span className="text-[11px] font-mono text-cyan-400">Precision Testing</span>
+          <span className="text-[11px] font-mono text-[#E2C27D]">Try on Desktop</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

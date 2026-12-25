@@ -1,6 +1,6 @@
 // frontend/src/pages/NavigationAlertsView.tsx
 // Intelligent Traffic Sign Voice Alert & Navigation View with Google Maps Platform Integration,
-// Interactive Vector Map Fallback, Real-Time ADAS HUD, and Route-Corridor Arbitration.
+// Interactive Vector Map Fallback, Real-Time ADAS HUD, and Route-Road Arbitration.
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -36,14 +36,15 @@ import { alertEngine } from '../services/alertEngine';
 import { speechService } from '../services/speechService';
 import type { AlertLanguage } from '../services/speechService';
 import { UpcomingAlertsPanel } from '../components/UpcomingAlertsPanel';
+import { PasswordInput } from '../components/PasswordInput';
 import { api } from '../api';
 import { toast } from '../components/Toast';
 import { buildTrafficSignVoicePrompt } from '../data/rtoSignsData';
 
 export const NavigationAlertsView: React.FC = () => {
   const [navState, setNavState] = useState<NavigationState>(navigationService.getState());
-  const [corridors, setCorridors] = useState<RouteCorridor[]>([]);
-  const [loadingCorridors, setLoadingCorridors] = useState(true);
+  const [roads, setCorridors] = useState<RouteCorridor[]>([]);
+  const [loadingRoads, setLoadingRoads] = useState(true);
 
   // Perspective Mode & Dashcam PIP State
   const [mapPerspective, setMapPerspective] = useState<'driver' | 'overview'>('driver');
@@ -89,7 +90,7 @@ export const NavigationAlertsView: React.FC = () => {
   const [thresholdEarly, setThresholdEarly] = useState(alertEngine.getConfig().earlyThresholdM);
   const [thresholdPrimary, setThresholdPrimary] = useState(alertEngine.getConfig().primaryThresholdM);
   const [thresholdImmediate, setThresholdImmediate] = useState(alertEngine.getConfig().immediateThresholdM);
-  const [corridorTolerance, setCorridorTolerance] = useState(alertEngine.getConfig().corridorToleranceM);
+  const [roadTolerance, setCorridorTolerance] = useState(alertEngine.getConfig().corridorToleranceM);
 
   // Sign Report form state
   const [reportType, setReportType] = useState('MISSING_SIGN');
@@ -112,9 +113,21 @@ export const NavigationAlertsView: React.FC = () => {
     };
   }, []);
 
-  // Fetch verified Indian Corridors from backend
+  // Load server-configured Google Maps key automatically (so key lives in server .env)
   useEffect(() => {
-    const fetchCorridors = async () => {
+    if (apiKey && apiKey.trim() !== '') return;
+    api.getMapConfig()
+      .then((cfg: any) => {
+        if (cfg?.configured && cfg?.browser_api_key) {
+          setApiKey(cfg.browser_api_key);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch verified Indian Roads from backend
+  useEffect(() => {
+    const fetchRoads = async () => {
       try {
         const list = await api.getCorridors();
         setCorridors(list);
@@ -122,12 +135,12 @@ export const NavigationAlertsView: React.FC = () => {
           navigationService.setCorridor(list[0]);
         }
       } catch (err) {
-        console.error('Failed to load corridors:', err);
+        console.error('Failed to load roads:', err);
       } finally {
-        setLoadingCorridors(false);
+        setLoadingRoads(false);
       }
     };
-    fetchCorridors();
+    fetchRoads();
   }, []);
 
   // Initialize or reload Google Maps JS API when apiKey changes
@@ -181,7 +194,7 @@ export const NavigationAlertsView: React.FC = () => {
         { elementType: 'labels.text.fill', stylers: [{ color: '#746855' }] },
         { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1a2333' }] },
         { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#0f1724' }] },
-        { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#2563eb' }] },
+        { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#B89143' }] },
         { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#030712' }] },
       ];
 
@@ -205,7 +218,7 @@ export const NavigationAlertsView: React.FC = () => {
       googlePolylineRef.current = new google.maps.Polyline({
         path,
         geodesic: true,
-        strokeColor: '#06b6d4',
+        strokeColor: '#C9A45C',
         strokeOpacity: 0.9,
         strokeWeight: 5,
         map: googleMapInstanceRef.current,
@@ -221,7 +234,7 @@ export const NavigationAlertsView: React.FC = () => {
         icon: {
           path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
           scale: 6,
-          fillColor: '#22d3ee',
+          fillColor: '#E2C27D',
           fillOpacity: 1,
           strokeColor: '#ffffff',
           strokeWeight: 2,
@@ -259,8 +272,17 @@ export const NavigationAlertsView: React.FC = () => {
   }, [googleMapsLoaded, navState.currentLocation, navState.upcomingAlerts, zoomLevel]);
 
   const handleSaveApiKey = (newKey: string) => {
-    setApiKey(newKey);
-    localStorage.setItem('aerovision_google_maps_key', newKey);
+    const cleaned = newKey.trim();
+    setApiKey(cleaned);
+    if (cleaned) {
+      localStorage.setItem('aerovision_google_maps_key', cleaned);
+      toast.success('Google Maps key saved. Loading live map with overhead sign markers...');
+    } else {
+      localStorage.removeItem('aerovision_google_maps_key');
+      setGoogleMapsLoaded(false);
+      googleMapInstanceRef.current = null;
+      toast.info('Google Maps key cleared. Using built-in map view.');
+    }
     setShowApiKeyModal(false);
   };
 
@@ -269,7 +291,7 @@ export const NavigationAlertsView: React.FC = () => {
       earlyThresholdM: Number(thresholdEarly),
       primaryThresholdM: Number(thresholdPrimary),
       immediateThresholdM: Number(thresholdImmediate),
-      corridorToleranceM: Number(corridorTolerance),
+      corridorToleranceM: Number(roadTolerance),
     });
     setShowConfigModal(false);
   };
@@ -486,35 +508,35 @@ export const NavigationAlertsView: React.FC = () => {
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto w-full max-w-full overflow-hidden">
       {/* ── Top Header Navigation Bar ────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl stitch-glass border border-white/10 shadow-xl">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl stitch-glass border border-[#C9A45C]/18 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-[#C9A45C]/18 text-[#E2C27D] flex items-center justify-center font-bold">
               <Navigation className="w-4 h-4" />
             </div>
-            <h1 className="font-heading font-black text-xl text-white tracking-tight">
-              Live Navigation & Voice Alert Avionics
+            <h1 className="font-heading font-semibold text-xl text-white tracking-tight">
+              Live Navigation & Voice Alert Helper
             </h1>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#9A8E7D] mt-1">
             Intelligent location-aware road restriction warning engine with Google Maps Platform & high-precision ADAS HUD.
           </p>
         </div>
 
-        {/* Corridor Selector & Quick Actions */}
+        {/* Road Selector & Quick Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-[#070e1c] p-1.5 rounded-xl border border-white/10">
-            <MapPin className="w-4 h-4 text-cyan-400 ml-1.5 shrink-0" />
+          <div className="flex items-center gap-2 bg-[#0E0C0A] p-1.5 rounded-xl border border-[#C9A45C]/18">
+            <MapPin className="w-4 h-4 text-[#E2C27D] ml-1.5 shrink-0" />
             <select
               value={navState.selectedCorridor?.id || ''}
               onChange={(e) => {
-                const found = corridors.find((c) => c.id === e.target.value);
+                const found = roads.find((c) => c.id === e.target.value);
                 if (found) navigationService.setCorridor(found);
               }}
               className="bg-transparent text-xs text-white font-medium focus:outline-none pr-3"
             >
-              {corridors.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+              {roads.map((c) => (
+                <option key={c.id} value={c.id} className="bg-[#14110E] text-white">
                   {c.name}
                 </option>
               ))}
@@ -522,13 +544,13 @@ export const NavigationAlertsView: React.FC = () => {
           </div>
 
           {/* Mode Switch: Real GPS vs Driving Simulator */}
-          <div className="flex items-center gap-1 bg-[#070e1c] p-1 rounded-xl border border-white/10 text-xs">
+          <div className="flex items-center gap-1 bg-[#0E0C0A] p-1 rounded-xl border border-[#C9A45C]/18 text-xs">
             <button
               onClick={() => navigationService.setMode(true)}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
                 navState.isSimulated
-                  ? 'bg-blue-600 text-white shadow-[0_0_12px_rgba(59,130,246,0.4)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#C9A45C] text-white shadow-[0_0_12px_rgba(201,164,92,0.4)]'
+                  : 'text-[#9A8E7D] hover:text-white'
               }`}
             >
               Simulator Mode
@@ -537,8 +559,8 @@ export const NavigationAlertsView: React.FC = () => {
               onClick={() => navigationService.setMode(false)}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
                 !navState.isSimulated
-                  ? 'bg-emerald-600 text-white shadow-[0_0_12px_rgba(16,185,129,0.4)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-emerald-600 text-white shadow-[0_0_12px_rgba(79,160,123,0.4)]'
+                  : 'text-[#9A8E7D] hover:text-white'
               }`}
             >
               Live Device GPS
@@ -550,7 +572,7 @@ export const NavigationAlertsView: React.FC = () => {
             onClick={handleQuickPin}
             disabled={pinningSign}
             title="Pin a verified Stop Sign 180m ahead of your current device location"
-            className="px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl border border-[#C9A45C]/30 bg-[#C9A45C]/10 hover:bg-[#C9A45C]/18 text-[#ECCF8E] text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <Crosshair className={`w-3.5 h-3.5 ${pinningSign ? 'animate-spin' : ''}`} />
             <span>{pinningSign ? 'Pinning...' : '📍 Pin Test Sign 180m'}</span>
@@ -561,11 +583,11 @@ export const NavigationAlertsView: React.FC = () => {
             onClick={() => setDashcamPipActive(!dashcamPipActive)}
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               dashcamPipActive
-                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
-                : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                ? 'bg-[#C9A45C]/18 text-[#ECCF8E] border-[#C9A45C]/40 shadow-[0_0_12px_rgba(201,164,92,0.3)]'
+                : 'bg-white/5 text-[#C9BFB0] border-[#C9A45C]/18 hover:bg-white/10'
             }`}
           >
-            {dashcamPipActive ? <CameraOff className="w-3.5 h-3.5 text-cyan-400" /> : <Camera className="w-3.5 h-3.5 text-cyan-400" />}
+            {dashcamPipActive ? <CameraOff className="w-3.5 h-3.5 text-[#E2C27D]" /> : <Camera className="w-3.5 h-3.5 text-[#E2C27D]" />}
             <span>{dashcamPipActive ? 'Close Webcam Eye' : 'Live PC Webcam Eye'}</span>
           </button>
 
@@ -575,7 +597,7 @@ export const NavigationAlertsView: React.FC = () => {
             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               googleMapsLoaded
                 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                : 'bg-white/5 text-[#C9BFB0] border-[#C9A45C]/18 hover:bg-white/10'
             }`}
           >
             <Key className="w-3.5 h-3.5" />
@@ -586,24 +608,24 @@ export const NavigationAlertsView: React.FC = () => {
 
       {/* Success Toast Banner */}
       {pinSuccessToast && (
-        <div className="p-3 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-mono flex items-center gap-2 animate-pulse shadow-lg">
-          <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-[#C9A45C]/18 border border-[#C9A45C]/40 text-[#ECCF8E] text-xs font-mono flex items-center gap-2 animate-pulse shadow-lg">
+          <Sparkles className="w-4 h-4 text-[#E2C27D] shrink-0" />
           <span>{pinSuccessToast}</span>
         </div>
       )}
 
-      {/* ── Main Layout: Map Cockpit Stage + Upcoming Alerts HUD ──────────────── */}
+      {/* ── Main Layout: Map Dashboard Stage + Upcoming Alerts HUD ──────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Interactive Map & Telemetry Dashboard (7 cols) */}
+        {/* Left Column: Interactive Map & Info Dashboard (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
           {/* Interactive Map Viewport */}
-          <div className="relative titanium-panel rounded-2xl overflow-hidden border border-white/10 h-[500px] shadow-2xl flex flex-col justify-between">
+          <div className="relative titanium-panel rounded-2xl overflow-hidden border border-[#C9A45C]/18 h-[500px] shadow-2xl flex flex-col justify-between">
             {/* Embedded Google Map Container */}
             {googleMapsLoaded ? (
               <div ref={mapContainerRef} className="absolute inset-0 w-full h-full z-0" />
             ) : (
               /* High-Precision Interactive Live Moving Vector SVG Map */
-              <div className="absolute inset-0 w-full h-full bg-[#070b14] flex items-center justify-center overflow-hidden z-0">
+              <div className="absolute inset-0 w-full h-full bg-[#0B0A09] flex items-center justify-center overflow-hidden z-0">
                 <svg
                   className="w-full h-full opacity-95 transition-transform duration-300"
                   viewBox="0 0 800 500"
@@ -611,17 +633,17 @@ export const NavigationAlertsView: React.FC = () => {
                 >
                   <defs>
                     <radialGradient id="cyberGlow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                      <stop offset="0%" stopColor="#E2C27D" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#E2C27D" stopOpacity="0" />
                     </radialGradient>
                     <radialGradient id="headlightBeam" cx="50%" cy="100%" r="90%">
-                      <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.20" />
+                      <stop offset="0%" stopColor="#E2C27D" stopOpacity="0.20" />
                       <stop offset="60%" stopColor="#0ea5e9" stopOpacity="0.06" />
                       <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
                     </radialGradient>
                     <linearGradient id="routeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#06b6d4" />
+                      <stop offset="0%" stopColor="#C9A45C" />
+                      <stop offset="100%" stopColor="#C9A45C" />
                     </linearGradient>
                   </defs>
 
@@ -636,7 +658,7 @@ export const NavigationAlertsView: React.FC = () => {
                   </g>
 
                   {mapPerspective === 'driver' ? (
-                    /* ── Live Driver Cockpit Follow Mode ────────────────────────────────── */
+                    /* ── Live Driver Dashboard Follow Mode ────────────────────────────────── */
                     <g>
                       {/* Concentric Radar Distance Rings centered on Vehicle (400, 360) */}
                       <circle cx="400" cy="360" r={100 * scale} fill="none" stroke="rgba(239,68,68,0.22)" strokeWidth="1" strokeDasharray="4 6" />
@@ -645,8 +667,8 @@ export const NavigationAlertsView: React.FC = () => {
                       <circle cx="400" cy="360" r={200 * scale} fill="none" stroke="rgba(245,158,11,0.22)" strokeWidth="1" strokeDasharray="4 6" />
                       <text x={400 + 200 * scale + 4} y="364" fill="rgba(245,158,11,0.7)" fontSize="9" fontFamily="monospace">200m</text>
 
-                      <circle cx="400" cy="360" r={500 * scale} fill="none" stroke="rgba(6,182,212,0.18)" strokeWidth="1" strokeDasharray="6 8" />
-                      <text x={400 + 500 * scale + 4} y="364" fill="rgba(6,182,212,0.6)" fontSize="9" fontFamily="monospace">500m</text>
+                      <circle cx="400" cy="360" r={500 * scale} fill="none" stroke="rgba(201,164,92,0.18)" strokeWidth="1" strokeDasharray="6 8" />
+                      <text x={400 + 500 * scale + 4} y="364" fill="rgba(201,164,92,0.6)" fontSize="9" fontFamily="monospace">500m</text>
 
                       {/* Forward Headlights Illumination Cone */}
                       <polygon
@@ -681,7 +703,7 @@ export const NavigationAlertsView: React.FC = () => {
                             strokeWidth="8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="drop-shadow-[0_0_12px_#06b6d4]"
+                            className="drop-shadow-[0_0_12px_#C9A45C]"
                           />
                           <path
                             d={driverPathD}
@@ -709,7 +731,7 @@ export const NavigationAlertsView: React.FC = () => {
                           <g key={`driver-sign-${sign.id}`} transform={`translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`}>
                             {/* Glowing Pulse for Next Sign */}
                             {isNext && (
-                              <circle r="26" fill="none" stroke="#22d3ee" strokeWidth="2" opacity="0.6">
+                              <circle r="26" fill="none" stroke="#E2C27D" strokeWidth="2" opacity="0.6">
                                 <animate attributeName="r" values="20;32;20" dur="1.8s" repeatCount="indefinite" />
                                 <animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.8s" repeatCount="indefinite" />
                               </circle>
@@ -719,7 +741,7 @@ export const NavigationAlertsView: React.FC = () => {
                             {isSpeed ? (
                               <g>
                                 <circle r="18" fill="#ffffff" stroke="#dc2626" strokeWidth="3.5" className="drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]" />
-                                <text textAnchor="middle" y="5" fill="#0f172a" fontSize="12" fontWeight="900" fontFamily="sans-serif">
+                                <text textAnchor="middle" y="5" fill="#14110E" fontSize="12" fontWeight="900" fontFamily="sans-serif">
                                   {sign.speed_limit}
                                 </text>
                               </g>
@@ -733,13 +755,13 @@ export const NavigationAlertsView: React.FC = () => {
                             ) : sign.category === 'Cautionary' ? (
                               <g>
                                 <circle r="17" fill="#f59e0b" className="drop-shadow-[0_0_8px_#f59e0b]" />
-                                <text textAnchor="middle" y="5" fill="#0f172a" fontSize="13" fontWeight="black">
+                                <text textAnchor="middle" y="5" fill="#14110E" fontSize="13" fontWeight="black">
                                   ⚠
                                 </text>
                               </g>
                             ) : (
                               <g>
-                                <circle r="17" fill="#2563eb" className="drop-shadow-[0_0_8px_#2563eb]" />
+                                <circle r="17" fill="#B89143" className="drop-shadow-[0_0_8px_#B89143]" />
                                 <text textAnchor="middle" y="5" fill="#ffffff" fontSize="12" fontWeight="bold">
                                   ℹ
                                 </text>
@@ -747,8 +769,8 @@ export const NavigationAlertsView: React.FC = () => {
                             )}
 
                             {/* Live Distance Countdown Badge */}
-                            <rect x="-28" y="22" width="56" height="15" rx="4" fill="#090e17" stroke={isNext ? '#22d3ee' : '#334155'} strokeWidth="1" />
-                            <text textAnchor="middle" y="33" fill={isNext ? '#22d3ee' : '#cbd5e1'} fontSize="9" fontFamily="monospace" fontWeight="bold">
+                            <rect x="-28" y="22" width="56" height="15" rx="4" fill="#090e17" stroke={isNext ? '#E2C27D' : '#334155'} strokeWidth="1" />
+                            <text textAnchor="middle" y="33" fill={isNext ? '#E2C27D' : '#cbd5e1'} fontSize="9" fontFamily="monospace" fontWeight="bold">
                               {Math.round(alert.distance_m)}m
                             </text>
                           </g>
@@ -777,7 +799,7 @@ export const NavigationAlertsView: React.FC = () => {
                             strokeWidth="7"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className="drop-shadow-[0_0_12px_#06b6d4]"
+                            className="drop-shadow-[0_0_12px_#C9A45C]"
                           />
                           <path
                             d={overviewPathD}
@@ -801,7 +823,7 @@ export const NavigationAlertsView: React.FC = () => {
                         return (
                           <g key={`overview-sign-${sign.id}`} transform={`translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`}>
                             {isNext && (
-                              <circle r="22" fill="none" stroke="#22d3ee" strokeWidth="2" opacity="0.7">
+                              <circle r="22" fill="none" stroke="#E2C27D" strokeWidth="2" opacity="0.7">
                                 <animate attributeName="r" values="16;26;16" dur="2s" repeatCount="indefinite" />
                               </circle>
                             )}
@@ -812,7 +834,7 @@ export const NavigationAlertsView: React.FC = () => {
                             ) : (
                               <circle r="14" fill="#f59e0b" />
                             )}
-                            <text textAnchor="middle" y="4" fill={isSpeed ? '#0f172a' : '#ffffff'} fontSize="9" fontWeight="900">
+                            <text textAnchor="middle" y="4" fill={isSpeed ? '#14110E' : '#ffffff'} fontSize="9" fontWeight="900">
                               {isSpeed ? sign.speed_limit : isStop ? 'STOP' : '⚠'}
                             </text>
                             <text textAnchor="middle" y="24" fill="#cbd5e1" fontSize="9" fontFamily="monospace">
@@ -845,20 +867,20 @@ export const NavigationAlertsView: React.FC = () => {
 
             {/* Dashcam PIP Floating Window (when activated) */}
             {dashcamPipActive && (
-              <div className="absolute top-14 right-4 z-20 w-64 rounded-xl overflow-hidden stitch-glass border border-cyan-500/40 shadow-2xl p-2 flex flex-col gap-2 backdrop-blur-md">
-                <div className="flex items-center justify-between text-xs pb-1 border-b border-white/10">
-                  <div className="flex items-center gap-1.5 text-cyan-400 font-bold">
-                    <Eye className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
+              <div className="absolute top-14 right-4 z-20 w-64 rounded-xl overflow-hidden stitch-glass border border-[#C9A45C]/40 shadow-2xl p-2 flex flex-col gap-2 backdrop-blur-md">
+                <div className="flex items-center justify-between text-xs pb-1 border-b border-[#C9A45C]/18">
+                  <div className="flex items-center gap-1.5 text-[#E2C27D] font-bold">
+                    <Eye className="w-3.5 h-3.5 animate-pulse text-[#E2C27D]" />
                     <span>Live PC Webcam Eye</span>
                   </div>
                   <button
                     onClick={() => setDashcamPipActive(false)}
-                    className="text-slate-400 hover:text-white text-xs font-mono"
+                    className="text-[#9A8E7D] hover:text-white text-xs font-mono"
                   >
                     ✕
                   </button>
                 </div>
-                <div className="relative w-full h-36 bg-black rounded-lg overflow-hidden border border-white/10">
+                <div className="relative w-full h-36 bg-black rounded-lg overflow-hidden border border-[#C9A45C]/18">
                   <video
                     ref={pipVideoRef}
                     autoPlay
@@ -868,8 +890,8 @@ export const NavigationAlertsView: React.FC = () => {
                   />
                   <canvas ref={pipCanvasRef} className="hidden" />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-20 h-20 border border-cyan-400/60 rounded-lg flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                    <div className="w-20 h-20 border border-[#E2C27D]/60 rounded-lg flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-[#E2C27D] animate-ping" />
                     </div>
                   </div>
                 </div>
@@ -877,31 +899,31 @@ export const NavigationAlertsView: React.FC = () => {
                   <div className="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[11px] flex items-center justify-between">
                     <div>
                       <span className="font-bold text-emerald-300 block">{pipDetectedSign.sign_name}</span>
-                      <span className="text-[10px] text-slate-300 font-mono">
+                      <span className="text-[10px] text-[#C9BFB0] font-mono">
                         Confidence: {Math.round(pipDetectedSign.confidence_score * 100)}%
                       </span>
                     </div>
                     <Volume2 className="w-4 h-4 text-emerald-400 animate-pulse" />
                   </div>
                 ) : (
-                  <div className="text-[10px] text-slate-400 font-mono text-center py-1">
+                  <div className="text-[10px] text-[#9A8E7D] font-mono text-center py-1">
                     Optical AI Sensor Active • Show sign to camera
                   </div>
                 )}
               </div>
             )}
 
-            {/* Top Left Floating HUD Telemetry Badge */}
+            {/* Top Left Floating HUD Info Badge */}
             <div className="relative z-10 m-4 flex items-center gap-2">
-              <div className="stitch-glass px-3.5 py-1.5 rounded-xl border border-white/10 text-xs font-mono flex items-center gap-2 shadow-lg">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <div className="stitch-glass px-3.5 py-1.5 rounded-xl border border-[#C9A45C]/18 text-xs font-mono flex items-center gap-2 shadow-lg">
+                <span className="w-2 h-2 rounded-full bg-[#E2C27D] animate-ping"></span>
                 <span className="text-white font-bold">{navState.selectedCorridor?.name.split('—')[0]}</span>
-                <span className="text-slate-400">•</span>
-                <span className="text-cyan-300 font-bold">{Math.round(navState.currentLocation.speedKmh)} KM/H</span>
+                <span className="text-[#9A8E7D]">•</span>
+                <span className="text-[#ECCF8E] font-bold">{Math.round(navState.currentLocation.speedKmh)} KM/H</span>
               </div>
 
               {!googleMapsLoaded && (
-                <div className="stitch-glass px-3 py-1.5 rounded-xl border border-white/10 text-[11px] font-mono text-slate-300 flex items-center gap-1.5">
+                <div className="stitch-glass px-3 py-1.5 rounded-xl border border-[#C9A45C]/18 text-[11px] font-mono text-[#C9BFB0] flex items-center gap-1.5">
                   <span className="text-emerald-400">●</span>
                   <span>Vector Map Engine</span>
                 </div>
@@ -911,11 +933,11 @@ export const NavigationAlertsView: React.FC = () => {
             {/* Floating Zoom & Simulator Floating Action Controls */}
             <div className="relative z-10 m-4 flex items-end justify-between">
               {/* Bottom Speed & Drive Controls */}
-              <div className="stitch-glass p-2 rounded-xl border border-white/10 flex items-center gap-2 shadow-lg">
+              <div className="stitch-glass p-2 rounded-xl border border-[#C9A45C]/18 flex items-center gap-2 shadow-lg">
                 <button
                   onClick={() => navigationService.setSimulatedSpeed(20)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
-                    navState.simulatedSpeedKmh === 20 ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                    navState.simulatedSpeedKmh === 20 ? 'bg-[#C9A45C] text-[#120F0B]' : 'text-[#9A8E7D] hover:text-white'
                   }`}
                 >
                   20k
@@ -923,7 +945,7 @@ export const NavigationAlertsView: React.FC = () => {
                 <button
                   onClick={() => navigationService.setSimulatedSpeed(40)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
-                    navState.simulatedSpeedKmh === 40 ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                    navState.simulatedSpeedKmh === 40 ? 'bg-[#C9A45C] text-[#120F0B]' : 'text-[#9A8E7D] hover:text-white'
                   }`}
                 >
                   40k
@@ -931,7 +953,7 @@ export const NavigationAlertsView: React.FC = () => {
                 <button
                   onClick={() => navigationService.setSimulatedSpeed(60)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
-                    navState.simulatedSpeedKmh === 60 ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                    navState.simulatedSpeedKmh === 60 ? 'bg-[#C9A45C] text-[#120F0B]' : 'text-[#9A8E7D] hover:text-white'
                   }`}
                 >
                   60k
@@ -939,7 +961,7 @@ export const NavigationAlertsView: React.FC = () => {
                 <button
                   onClick={() => navigationService.setSimulatedSpeed(80)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-colors ${
-                    navState.simulatedSpeedKmh === 80 ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                    navState.simulatedSpeedKmh === 80 ? 'bg-[#C9A45C] text-[#120F0B]' : 'text-[#9A8E7D] hover:text-white'
                   }`}
                 >
                   80k
@@ -950,14 +972,14 @@ export const NavigationAlertsView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setMapPerspective((p) => (p === 'driver' ? 'overview' : 'driver'))}
-                  className="stitch-glass px-2.5 py-1.5 rounded-xl border border-white/10 text-cyan-300 hover:text-white flex items-center gap-1.5 text-xs font-mono transition-colors shadow-lg"
-                  title="Toggle 3D Cockpit Follow vs North-Up Overview"
+                  className="stitch-glass px-2.5 py-1.5 rounded-xl border border-[#C9A45C]/18 text-[#ECCF8E] hover:text-white flex items-center gap-1.5 text-xs font-mono transition-colors shadow-lg"
+                  title="Toggle 3D Dashboard Follow vs North-Up Overview"
                 >
-                  <Compass className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{mapPerspective === 'driver' ? '3D Cockpit' : 'North-Up'}</span>
+                  <Compass className="w-3.5 h-3.5 text-[#E2C27D]" />
+                  <span>{mapPerspective === 'driver' ? '3D Dashboard' : 'North-Up'}</span>
                 </button>
 
-                <div className="flex flex-col gap-1 stitch-glass p-1 rounded-xl border border-white/10">
+                <div className="flex flex-col gap-1 stitch-glass p-1 rounded-xl border border-[#C9A45C]/18">
                   <button
                     onClick={() => setZoomLevel((z) => Math.min(19, z + 1))}
                     className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white"
@@ -977,10 +999,10 @@ export const NavigationAlertsView: React.FC = () => {
             </div>
           </div>
 
-          {/* Real-Time Avionics Telemetry Grid */}
+          {/* Real-Time Helper Info Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="stitch-glass p-3.5 rounded-xl border border-white/10">
-              <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
+            <div className="stitch-glass p-3.5 rounded-xl border border-[#C9A45C]/18">
+              <span className="text-[10px] font-mono uppercase text-[#9A8E7D] tracking-wider block">
                 GPS COORDINATES
               </span>
               <span className="text-xs font-mono font-bold text-white block mt-1">
@@ -988,8 +1010,8 @@ export const NavigationAlertsView: React.FC = () => {
               </span>
             </div>
 
-            <div className="stitch-glass p-3.5 rounded-xl border border-white/10">
-              <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
+            <div className="stitch-glass p-3.5 rounded-xl border border-[#C9A45C]/18">
+              <span className="text-[10px] font-mono uppercase text-[#9A8E7D] tracking-wider block">
                 ACCURACY METRIC
               </span>
               <span className="text-xs font-mono font-bold text-emerald-400 block mt-1">
@@ -997,8 +1019,8 @@ export const NavigationAlertsView: React.FC = () => {
               </span>
             </div>
 
-            <div className="stitch-glass p-3.5 rounded-xl border border-white/10">
-              <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
+            <div className="stitch-glass p-3.5 rounded-xl border border-[#C9A45C]/18">
+              <span className="text-[10px] font-mono uppercase text-[#9A8E7D] tracking-wider block">
                 CORRIDOR DRIFT
               </span>
               <span
@@ -1010,11 +1032,11 @@ export const NavigationAlertsView: React.FC = () => {
               </span>
             </div>
 
-            <div className="stitch-glass p-3.5 rounded-xl border border-white/10">
-              <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
+            <div className="stitch-glass p-3.5 rounded-xl border border-[#C9A45C]/18">
+              <span className="text-[10px] font-mono uppercase text-[#9A8E7D] tracking-wider block">
                 STATUTORY JURISDICTION
               </span>
-              <span className="text-xs font-mono font-bold text-cyan-300 block mt-1">
+              <span className="text-xs font-mono font-bold text-[#ECCF8E] block mt-1">
                 MVA 1988 / IRC:67
               </span>
             </div>
@@ -1040,29 +1062,29 @@ export const NavigationAlertsView: React.FC = () => {
       {/* ── Modal: Threshold Configuration ─────────────────────────────────── */}
       {showConfigModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-white/10 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-[#C9A45C]/18 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
               <div className="flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-cyan-400" />
+                <Sliders className="w-5 h-5 text-[#E2C27D]" />
                 <h3 className="font-heading font-bold text-white text-base">Advance Alert Thresholds</h3>
               </div>
               <button
                 onClick={() => setShowConfigModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-mono"
+                className="text-[#9A8E7D] hover:text-white text-lg font-mono"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-[#9A8E7D] mb-4">
               Configure distances at which voice warnings and HUD countdown alerts trigger ahead of road signs.
             </p>
 
             <div className="flex flex-col gap-4">
               <div>
-                <label className="text-xs font-mono text-slate-300 flex items-center justify-between mb-1">
+                <label className="text-xs font-mono text-[#C9BFB0] flex items-center justify-between mb-1">
                   <span>Early Warning (Meters):</span>
-                  <span className="text-cyan-400 font-bold">{thresholdEarly}m</span>
+                  <span className="text-[#E2C27D] font-bold">{thresholdEarly}m</span>
                 </label>
                 <input
                   type="range"
@@ -1076,9 +1098,9 @@ export const NavigationAlertsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-mono text-slate-300 flex items-center justify-between mb-1">
+                <label className="text-xs font-mono text-[#C9BFB0] flex items-center justify-between mb-1">
                   <span>Primary Warning (Meters):</span>
-                  <span className="text-blue-400 font-bold">{thresholdPrimary}m</span>
+                  <span className="text-[#D9BA76] font-bold">{thresholdPrimary}m</span>
                 </label>
                 <input
                   type="range"
@@ -1092,7 +1114,7 @@ export const NavigationAlertsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-mono text-slate-300 flex items-center justify-between mb-1">
+                <label className="text-xs font-mono text-[#C9BFB0] flex items-center justify-between mb-1">
                   <span>Immediate Critical Warning (Meters):</span>
                   <span className="text-red-400 font-bold">{thresholdImmediate}m</span>
                 </label>
@@ -1108,23 +1130,23 @@ export const NavigationAlertsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-mono text-slate-300 flex items-center justify-between mb-1">
-                  <span>Corridor Width Tolerance (Rejects parallel streets):</span>
-                  <span className="text-purple-400 font-bold">{corridorTolerance}m</span>
+                <label className="text-xs font-mono text-[#C9BFB0] flex items-center justify-between mb-1">
+                  <span>Road Width Tolerance (Rejects parallel streets):</span>
+                  <span className="text-[#D4B574] font-bold">{roadTolerance}m</span>
                 </label>
                 <input
                   type="range"
                   min="20"
                   max="60"
                   step="5"
-                  value={corridorTolerance}
+                  value={roadTolerance}
                   onChange={(e) => setCorridorTolerance(Number(e.target.value))}
                   className="w-full accent-purple-500"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#C9A45C]/18">
               <button
                 onClick={() => setShowConfigModal(false)}
                 className="btn-secondary text-xs"
@@ -1145,15 +1167,15 @@ export const NavigationAlertsView: React.FC = () => {
       {/* ── Modal: Report Missing / Incorrect Traffic Sign ─────────────────── */}
       {showReportModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-white/10 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-[#C9A45C]/18 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
               <div className="flex items-center gap-2">
                 <Flag className="w-5 h-5 text-amber-400" />
                 <h3 className="font-heading font-bold text-white text-base">Report Road Sign</h3>
               </div>
               <button
                 onClick={() => setShowReportModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-mono"
+                className="text-[#9A8E7D] hover:text-white text-lg font-mono"
               >
                 ✕
               </button>
@@ -1163,22 +1185,22 @@ export const NavigationAlertsView: React.FC = () => {
               <div className="py-8 text-center text-emerald-400 flex flex-col items-center gap-2">
                 <CheckCircle className="w-12 h-12" />
                 <p className="font-heading font-bold text-base text-white">Report Submitted Successfully</p>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-[#C9BFB0]">
                   Your report has been logged and queued for administrative review.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmitReport} className="flex flex-col gap-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#9A8E7D]">
                   Help keep the verified traffic sign database accurate. Reports are vetted against official gazettes.
                 </p>
 
                 <div>
-                  <label className="text-xs font-mono text-slate-300 block mb-1">Report Category</label>
+                  <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Report Category</label>
                   <select
                     value={reportType}
                     onChange={(e) => setReportType(e.target.value)}
-                    className="w-full p-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white"
+                    className="w-full p-2 rounded-lg bg-[#14110E] border border-[#C9A45C]/18 text-xs text-white"
                   >
                     <option value="MISSING_SIGN">Missing Sign on Roadway</option>
                     <option value="INCORRECT_SIGN">Incorrect / Outdated Restriction</option>
@@ -1188,24 +1210,24 @@ export const NavigationAlertsView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono text-slate-300 block mb-1">Sign Title / Description</label>
+                  <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Sign Title / Description</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Speed Limit 50 km/h or Sharp Curve"
                     value={reportSignName}
                     onChange={(e) => setReportSignName(e.target.value)}
-                    className="w-full p-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white"
+                    className="w-full p-2 rounded-lg bg-[#14110E] border border-[#C9A45C]/18 text-xs text-white"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs font-mono text-slate-300 block mb-1">Category</label>
+                    <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Category</label>
                     <select
                       value={reportCategory}
                       onChange={(e) => setReportCategory(e.target.value)}
-                      className="w-full p-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white"
+                      className="w-full p-2 rounded-lg bg-[#14110E] border border-[#C9A45C]/18 text-xs text-white"
                     >
                       <option value="Mandatory">Mandatory</option>
                       <option value="Cautionary">Cautionary</option>
@@ -1213,30 +1235,30 @@ export const NavigationAlertsView: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-mono text-slate-300 block mb-1">Speed Limit (km/h)</label>
+                    <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Speed Limit (km/h)</label>
                     <input
                       type="number"
                       placeholder="Optional"
                       value={reportSpeedLimit}
                       onChange={(e) => setReportSpeedLimit(e.target.value ? Number(e.target.value) : '')}
-                      className="w-full p-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white"
+                      className="w-full p-2 rounded-lg bg-[#14110E] border border-[#C9A45C]/18 text-xs text-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono text-slate-300 block mb-1">Observations / Evidence</label>
+                  <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Observations / Evidence</label>
                   <textarea
                     rows={2}
                     required
                     placeholder="Provide details about landmark, kilometer stone, or condition..."
                     value={reportDescription}
                     onChange={(e) => setReportDescription(e.target.value)}
-                    className="w-full p-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white"
+                    className="w-full p-2 rounded-lg bg-[#14110E] border border-[#C9A45C]/18 text-xs text-white"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+                <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-[#C9A45C]/18">
                   <button
                     type="button"
                     onClick={() => setShowReportModal(false)}
@@ -1261,56 +1283,66 @@ export const NavigationAlertsView: React.FC = () => {
       {/* ── Modal: Google Maps API Key Setup ─────────────────────────────────── */}
       {showApiKeyModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-white/10 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <div className="titanium-panel p-6 rounded-2xl max-w-md w-full border border-[#C9A45C]/30 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
               <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-cyan-400" />
-                <h3 className="font-heading font-bold text-white text-base">Google Maps Platform Setup</h3>
+                <Key className="w-5 h-5 text-[#E2C27D]" />
+                <h3 className="font-heading font-semibold text-[#F5EFE6] text-xl">Connect Live Google Maps</h3>
               </div>
               <button
                 onClick={() => setShowApiKeyModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-mono"
+                className="text-[#9A8E7D] hover:text-white text-lg font-mono"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 mb-3">
-              To render satellite tiles, live route calculation, and street views using Google Maps Platform, enter your Google Maps JavaScript API key below.
-            </p>
+            <ol className="text-xs text-[#C9BFB0] space-y-1.5 list-decimal list-inside mb-4">
+              <li>Open <a href="https://console.cloud.google.com/google/maps-apis/" target="_blank" rel="noopener noreferrer" className="text-[#E2C27D] underline">Google Cloud Maps Console</a> and enable <strong className="text-[#F5EFE6]">Maps JavaScript API</strong>.</li>
+              <li>Create an API key and restrict it to <code className="text-[#E2C27D] bg-[#0B0A09] px-1 rounded">http://localhost:5173/*</code> (HTTP referrers) + Maps JavaScript API only.</li>
+              <li>Paste it below (or set <code className="text-[#E2C27D] bg-[#0B0A09] px-1 rounded">GOOGLE_MAPS_API_KEY</code> in your server <code className="text-[#E2C27D] bg-[#0B0A09] px-1 rounded">.env</code> to auto-load for every device).</li>
+            </ol>
 
-            <div className="p-3 rounded-xl bg-blue-950/40 border border-blue-500/20 text-xs text-slate-300 mb-4">
-              <strong className="text-cyan-400 block mb-1">Built-in Fallback Active:</strong>
-              If you don't have a Google Maps key right now, AeroVision automatically runs its built-in high-precision vector engine with accurate coordinates, bearings, and voice alerts.
+            <div className="p-3 rounded-xl bg-[#1A150F]/80 border border-[#C9A45C]/22 text-xs text-[#C9BFB0] mb-4">
+              <strong className="text-[#E2C27D] block mb-1">Device GPS &amp; Overhead Signs Work Right Now:</strong>
+              Even without a Google Maps key, your phone/laptop GPS and voice alerts for overhead signs work on the built-in map.
             </div>
 
             <div>
-              <label className="text-xs font-mono text-slate-300 block mb-1">Google Maps API Key</label>
-              <input
-                type="text"
+              <label className="text-xs font-mono text-[#C9BFB0] block mb-1">Google Maps JavaScript API Key</label>
+              <PasswordInput
                 placeholder="AIzaSy..."
                 defaultValue={apiKey}
                 id="google-maps-key-input"
-                className="w-full p-2.5 rounded-lg bg-slate-900 border border-white/10 text-xs text-white font-mono"
+                className="w-full p-2.5 rounded-lg bg-[#14110E] border border-[#C9A45C]/22 text-xs text-white font-mono focus:outline-none focus:border-[#C9A45C]"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-white/10">
+            <div className="flex items-center justify-between gap-2 mt-6 pt-4 border-t border-[#C9A45C]/18">
               <button
-                onClick={() => setShowApiKeyModal(false)}
-                className="btn-secondary text-xs"
+                type="button"
+                onClick={() => handleSaveApiKey('')}
+                className="text-xs text-[#DB7A72] hover:underline font-medium"
               >
-                Close
+                Clear Key
               </button>
-              <button
-                onClick={() => {
-                  const input = document.getElementById('google-maps-key-input') as HTMLInputElement;
-                  handleSaveApiKey(input?.value || '');
-                }}
-                className="btn-primary text-xs"
-              >
-                Save & Apply Key
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowApiKeyModal(false)}
+                  className="btn-secondary text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    const input = document.getElementById('google-maps-key-input') as HTMLInputElement;
+                    handleSaveApiKey(input?.value || '');
+                  }}
+                  className="btn-primary text-xs"
+                >
+                  Save &amp; Connect Map
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -21,6 +21,9 @@ class UserResponse(UserBase):
     safety_score: int
     storage_used_bytes: int
     storage_quota_bytes: int
+    driving_license_number: Optional[str] = None
+    phone_verified: Optional[bool] = False
+    registry_consent_given: Optional[bool] = False
     created_at: datetime.datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -37,6 +40,7 @@ class PasswordChange(BaseModel):
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     phone: Optional[str] = None
+    driving_license_number: Optional[str] = None
 
 # ── Vehicle Schemas ──────────────────────────────────────────────────────────
 class VehicleBase(BaseModel):

@@ -1,8 +1,9 @@
 import json
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
+from backend.cache import cache_get, cache_set, cache_delete_prefix
 from backend.database import get_db
 from backend.models import User, TrafficRule, QuizQuestion, QuizAttempt
 from backend.schemas import (
@@ -15,12 +16,28 @@ router = APIRouter(prefix="/rules", tags=["Traffic Rules & Learning Center"])
 
 @router.get("", response_model=List[TrafficRuleResponse])
 def get_traffic_rules(
+    response: Response,
     category: Optional[str] = None,
     risk_tier: Optional[str] = None,
     search: Optional[str] = None,
+    page: Optional[int] = None,
+    page_size: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
-    """Retrieves searchable catalog of 108 Official Indian RTO Traffic Signs."""
+    """Retrieves searchable, optionally paginated catalog of 108 Official Indian RTO Traffic Signs (cached)."""
+    safe_page = max(1, page) if page is not None else None
+    safe_size = max(1, min(200, page_size)) if page_size is not None else None
+    cache_key = f"rules:list:{(category or 'all').lower()}:{(risk_tier or 'all').lower()}:{(search or '').strip().lower()}:{safe_page}:{safe_size}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        response.headers["X-Total-Count"] = str(cached["total"])
+        if safe_page is not None:
+            response.headers["X-Page"] = str(safe_page)
+            response.headers["X-Page-Size"] = str(safe_size or 24)
+            response.headers["X-Total-Pages"] = str(cached["total_pages"])
+        return cached["items"]
+
     query = db.query(TrafficRule)
     if category and category.lower() != "all":
         query = query.filter(TrafficRule.category.ilike(category))
@@ -33,12 +50,20 @@ def get_traffic_rules(
             (TrafficRule.required_action.ilike(s)) |
             (TrafficRule.legal_reference.ilike(s))
         )
-    rules = query.order_by(TrafficRule.class_id.asc()).all()
+    total = query.count()
+    ordered_q = query.order_by(TrafficRule.class_id.asc())
+    if safe_page is not None:
+        eff_size = safe_size or 24
+        ordered_q = ordered_q.offset((safe_page - 1) * eff_size).limit(eff_size)
+        total_pages = max(1, (total + eff_size - 1) // eff_size)
+    else:
+        total_pages = 1
+    rules = ordered_q.all()
     results = []
     for r in rules:
         resp = TrafficRuleResponse.model_validate(r)
         pad = f"{r.class_id:03d}"
-        resp.image_url = f"/signs/{pad}.png"
+        resp.image_url = f"/signs/{pad}.webp"
         cat_upper = (r.category or "MANDATORY").upper()
         if "MANDAT" in cat_upper:
             resp.category = "MANDATORY"
@@ -66,11 +91,25 @@ def get_traffic_rules(
             resp.halt = r.required_action or "Informational wayfinding service"
         resp.pitfall = r.mistake_avoidance or f"Failure to observe {r.name} in road conditions."
         results.append(resp)
+    dumped = [r.model_dump(mode="json") for r in results]
+    cache_set(cache_key, {"items": dumped, "total": total, "total_pages": total_pages}, ttl_seconds=600)
+    response.headers["X-Cache"] = "MISS"
+    response.headers["X-Total-Count"] = str(total)
+    if safe_page is not None:
+        response.headers["X-Page"] = str(safe_page)
+        response.headers["X-Page-Size"] = str(safe_size or 24)
+        response.headers["X-Total-Pages"] = str(total_pages)
     return results
 
 @router.get("/mistakes")
-def get_mistake_awareness_catalog(db: Session = Depends(get_db)):
-    """Returns curated defensive driving mistake awareness guides."""
+def get_mistake_awareness_catalog(response: Response, db: Session = Depends(get_db)):
+    """Returns curated defensive driving mistake awareness guides (cached)."""
+    cache_key = "rules:mistakes"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     rules_with_mistakes = db.query(TrafficRule).filter(TrafficRule.mistake_avoidance.isnot(None)).all()
     catalog = [
         {
@@ -85,15 +124,24 @@ def get_mistake_awareness_catalog(db: Session = Depends(get_db)):
         }
         for r in rules_with_mistakes[:15]
     ]
+    cache_set(cache_key, catalog, ttl_seconds=600)
+    response.headers["X-Cache"] = "MISS"
     return catalog
 
 @router.get("/quizzes", response_model=List[QuizQuestionResponse])
 def get_quiz_questions(
+    response: Response,
     category: Optional[str] = None,
     mode: Optional[str] = "learning",
     db: Session = Depends(get_db)
 ):
-    """Returns quiz questions for interactive learning with options, teaching explanations, and rationales."""
+    """Returns quiz questions for interactive learning with options, teaching explanations, and rationales (cached)."""
+    cache_key = f"rules:quizzes:{(category or 'all').lower()}:{(mode or 'learning').lower()}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     query = db.query(QuizQuestion)
     if category and category.lower() != "all":
         query = query.filter(QuizQuestion.category.ilike(f"%{category}%"))
@@ -114,6 +162,8 @@ def get_quiz_questions(
             teaching_tip=getattr(q, "teaching_tip", None),
             reference_rule_id=q.reference_rule_id
         ))
+    cache_set(cache_key, [item.model_dump(mode="json") for item in resp], ttl_seconds=600)
+    response.headers["X-Cache"] = "MISS"
     return resp
 
 @router.post("/quizzes/submit")
@@ -166,6 +216,7 @@ def submit_quiz(
     if passed and current_user.safety_score < 98:
         current_user.safety_score = min(100, current_user.safety_score + 2)
     db.commit()
+    cache_delete_prefix(f"dashboard:summary:{current_user.id}")
 
     log_audit_event(db, current_user.id, "QUIZ_COMPLETED", details=f"Scored {score}/{total} ({pct}%) in {submission.category}")
 

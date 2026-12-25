@@ -1,7 +1,8 @@
 import shutil
 import torch
 from typing import List
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -24,8 +25,8 @@ def get_admin_metrics(
     total_videos = db.query(DashcamVideo).count()
     total_events = db.query(SafetyEvent).count()
 
-    # Calculate total storage on disk
-    total_storage_used = sum(u.storage_used_bytes for u in db.query(User).all())
+    # Compute total storage in SQL instead of loading all User rows (avoids memory/N+1 bloat)
+    total_storage_used = int(db.query(func.coalesce(func.sum(User.storage_used_bytes), 0)).scalar() or 0)
 
     # Disk usage
     total, used, free = shutil.disk_usage(str(STORAGE_DIR))
@@ -45,11 +46,26 @@ def get_admin_metrics(
 
 @router.get("/users", response_model=List[UserResponse])
 def get_all_users(
+    response: Response,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
     admin_user: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    """Returns directory of all registered platform users."""
-    return db.query(User).order_by(User.created_at.desc()).all()
+    """Returns paginated directory of registered platform users."""
+    base_q = db.query(User)
+    total = base_q.count()
+    users = (
+        base_q.order_by(User.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    response.headers["X-Total-Count"] = str(total)
+    response.headers["X-Page"] = str(page)
+    response.headers["X-Page-Size"] = str(page_size)
+    response.headers["X-Total-Pages"] = str(max(1, (total + page_size - 1) // page_size))
+    return users
 
 @router.get("/audit-logs", response_model=List[AuditLogResponse])
 def get_system_audit_logs(

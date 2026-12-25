@@ -1,5 +1,5 @@
 import json
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -10,15 +10,15 @@ from backend.schemas import (
     UserUpdate, PasswordChange
 )
 from backend.auth import (
-    hash_password, verify_password, create_access_token,
-    get_current_user, log_audit_event
+    hash_password, verify_password, needs_rehash, create_access_token,
+    set_auth_cookie, clear_auth_cookie, get_current_user, log_audit_event
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication & User Profile"])
 
 @router.post("/signup", response_model=Token, status_code=status.HTTP_201_CREATED)
-def signup(user_in: UserCreate, db: Session = Depends(get_db)):
-    """Registers a new user account with hashed password and generates an access token."""
+def signup(user_in: UserCreate, response: Response, db: Session = Depends(get_db)):
+    """Registers a new user account with Argon2id password hash and HttpOnly session cookie."""
     existing_user = db.query(User).filter(User.email == user_in.email.lower()).first()
     if existing_user:
         raise HTTPException(
@@ -40,6 +40,7 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
 
     log_audit_event(db, new_user.id, "USER_SIGNUP", details="User registered account.")
     access_token = create_access_token(data={"sub": str(new_user.id)})
+    set_auth_cookie(response, access_token)
 
     return {
         "access_token": access_token,
@@ -48,8 +49,8 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     }
 
 @router.post("/login", response_model=Token)
-def login(login_data: UserLogin, db: Session = Depends(get_db)):
-    """Authenticates a user via JSON body and returns a signed JWT token."""
+def login(login_data: UserLogin, response: Response, db: Session = Depends(get_db)):
+    """Authenticates a user, upgrades legacy bcrypt hashes to Argon2id, and sets HttpOnly cookie."""
     user = db.query(User).filter(User.email == login_data.email.lower()).first()
     if not user or not verify_password(login_data.password, user.hashed_password):
         raise HTTPException(
@@ -57,14 +58,26 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid email or password."
         )
 
+    # Transparently migrate legacy bcrypt hashes to Argon2id on login
+    if needs_rehash(user.hashed_password):
+        user.hashed_password = hash_password(login_data.password)
+        db.commit()
+
     log_audit_event(db, user.id, "USER_LOGIN", details="Successful JSON login.")
     access_token = create_access_token(data={"sub": str(user.id)})
+    set_auth_cookie(response, access_token)
 
     return {
         "access_token": access_token,
         "token_type": "bearer",
         "user": user
     }
+
+@router.post("/logout")
+def logout(response: Response):
+    """Clears the HttpOnly authentication cookie."""
+    clear_auth_cookie(response)
+    return {"message": "Signed out successfully."}
 
 @router.post("/token", response_model=Token)
 def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):

@@ -14,6 +14,10 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(255), nullable=False)
     phone = Column(String(50), nullable=True)
+    driving_license_number = Column(String(60), nullable=True, index=True)
+    phone_verified = Column(Boolean, default=False)
+    registry_consent_given = Column(Boolean, default=False)
+    registry_consent_at = Column(DateTime, nullable=True)
     role = Column(String(50), default="user")  # 'user', 'admin'
     safety_score = Column(Integer, default=85) # 0 to 100
     storage_used_bytes = Column(BigInteger, default=0)

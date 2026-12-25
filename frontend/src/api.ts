@@ -31,7 +31,14 @@ export function clearStoredToken() {
   localStorage.removeItem('aerovision_token');
 }
 
-async function request(endpoint: string, options: RequestInit = {}) {
+export function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+async function request(endpoint: string, options: RequestInit = {}, timeoutMs = 15000) {
   const token = getStoredToken();
   const headers = new Headers(options.headers || {});
 
@@ -43,10 +50,25 @@ async function request(endpoint: string, options: RequestInit = {}) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${getApiBase()}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBase()}${endpoint}`, {
+      ...options,
+      headers,
+      credentials: 'include', // Send & receive HttpOnly auth cookies securely
+      signal: options.signal ?? controller.signal,
+    });
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Request timed out. Please check your connection and try again.');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 
   if (response.status === 401) {
     clearStoredToken();
@@ -88,7 +110,10 @@ export const api = {
   // Auth
   signup: (data: any) => request('/auth/signup', { method: 'POST', body: JSON.stringify(data) }),
   login: (data: any) => request('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
-  logout: () => clearStoredToken(),
+  logout: () => {
+    clearStoredToken();
+    fetch(`${getApiBase()}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
+  },
   getProfile: () => request('/auth/me'),
   updateProfile: (data: any) => request('/auth/profile', { method: 'PUT', body: JSON.stringify(data) }),
   changePassword: (data: any) => request('/auth/change-password', { method: 'POST', body: JSON.stringify(data) }),
@@ -98,10 +123,29 @@ export const api = {
   // Dashboard
   getDashboardSummary: () => request('/dashboard/summary'),
 
+  // Legal Consent-Based Vehicle & Challan Ownership Lookup
+  getOwnershipProviderStatus: () => request('/ownership/provider-status'),
+  lookupOwnership: (data: {
+    phone: string;
+    driving_license_number: string;
+    rc_number?: string;
+    consent: boolean;
+  }) => request('/ownership/lookup', { method: 'POST', body: JSON.stringify(data) }),
+
   // Vehicles
   getVehicles: () => request('/vehicles'),
-  addVehicle: (data: any) => request('/vehicles', { method: 'POST', body: JSON.stringify(data) }),
-  createVehicle: (data: any) => request('/vehicles', { method: 'POST', body: JSON.stringify(data) }),
+  addVehicle: (data: any) =>
+    request('/vehicles', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': generateIdempotencyKey() },
+      body: JSON.stringify(data),
+    }),
+  createVehicle: (data: any) =>
+    request('/vehicles', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': generateIdempotencyKey() },
+      body: JSON.stringify(data),
+    }),
   getVehicle: (id: number) => request(`/vehicles/${id}`),
   updateVehicle: (id: number, data: any) => request(`/vehicles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteVehicle: (id: number) => request(`/vehicles/${id}`, { method: 'DELETE' }),
@@ -117,7 +161,12 @@ export const api = {
   },
   getChallanRegions: () => request('/challans/regions'),
   getChallansSummary: () => request('/challans/summary'),
-  createChallan: (data: any) => request('/challans', { method: 'POST', body: JSON.stringify(data) }),
+  createChallan: (data: any) =>
+    request('/challans', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': generateIdempotencyKey() },
+      body: JSON.stringify(data),
+    }),
   uploadChallanDoc: (formData: FormData) => request('/challans/upload', { method: 'POST', body: formData }),
   updateChallan: (id: number, data: any) => request(`/challans/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   recordChallanPayment: (id: number, data: any) => request(`/challans/${id}`, { method: 'PUT', body: JSON.stringify({ status: 'PAID', ...data }) }),
@@ -175,6 +224,7 @@ export const api = {
   getAdminSystemHealth: () => request('/admin/system-health'),
 
   // Location-Aware Navigation & Traffic Sign Voice Alerts
+  getMapConfig: () => request('/navigation/map-config'),
   getCorridors: () => request('/navigation/corridors'),
   getNavigationSigns: (params?: { corridor_id?: string; category?: string; verification_status?: string }) => {
     const q = new URLSearchParams();

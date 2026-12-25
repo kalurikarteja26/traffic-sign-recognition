@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import { toast } from '../components/Toast';
+import { useDebounce } from '../hooks/useDebounce';
 
 export interface RegionPreset {
   id: string;
@@ -204,6 +205,7 @@ export const ChallanView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'disputed' | 'paid'>('all');
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedChallan, setSelectedChallan] = useState<any | null>(null);
@@ -226,7 +228,7 @@ export const ChallanView: React.FC = () => {
   // Dispute Modal
   const [disputeModalOpen, setDisputeModalOpen] = useState(false);
   const [disputeReason, setDisputeReason] = useState(
-    'GPS and Dashcam telemetry confirm cruise speed was under 50 km/h; adjacent heavy vehicle triggered radar.'
+    'Dashcam video shows speed was under 50 km/h; a nearby truck may have triggered the camera.'
   );
   const [submittingDispute, setSubmittingDispute] = useState(false);
 
@@ -266,7 +268,7 @@ export const ChallanView: React.FC = () => {
         setSelectedChallan(normalized[0]);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to load challans.');
+      setError(err.message || 'Failed to load fines.');
     } finally {
       setLoading(false);
     }
@@ -281,7 +283,7 @@ export const ChallanView: React.FC = () => {
   const handleStateChange = (stateName: string) => {
     let auth = 'State Traffic Police';
     let pUrl = 'https://echallan.parivahan.gov.in/';
-    let loc = 'City Transit Corridor';
+    let loc = 'City Road';
 
     if (stateName === 'Telangana') {
       auth = 'Telangana State Police (Cyberabad)';
@@ -298,7 +300,7 @@ export const ChallanView: React.FC = () => {
     } else if (stateName === 'Tamil Nadu') {
       auth = 'Tamil Nadu Police / Greater Chennai Traffic';
       pUrl = 'https://echallan.parivahan.gov.in/';
-      loc = 'Anna Salai / OMR Corridor, Chennai';
+      loc = 'Anna Salai / OMR Road, Chennai';
     } else if (stateName === 'Karnataka') {
       auth = 'Bengaluru Traffic Police (BTP)';
       pUrl = 'https://karnatakaone.gov.in/';
@@ -318,7 +320,7 @@ export const ChallanView: React.FC = () => {
     } else if (stateName === 'Kerala') {
       auth = 'Kerala Police & MVD Suraksha';
       pUrl = 'https://echallan.parivahan.gov.in/';
-      loc = 'MC Road / NH-66 Corridor, Thiruvananthapuram';
+      loc = 'MC Road / NH-66 Road, Thiruvananthapuram';
     } else if (stateName === 'West Bengal') {
       auth = 'Kolkata Traffic Police';
       pUrl = 'https://echallan.parivahan.gov.in/';
@@ -399,7 +401,7 @@ export const ChallanView: React.FC = () => {
       setSubmittingDispute(true);
       await api.createDispute(selectedChallan.id, {
         dispute_reason: disputeReason,
-        user_notes: 'Cross-verified with dashcam video telemetry timestamp.',
+        user_notes: 'Checked against my dashcam video time.',
       });
       setDisputeModalOpen(false);
       toast.success('Dispute draft filed with dashcam video proof hash attached.');
@@ -412,12 +414,13 @@ export const ChallanView: React.FC = () => {
   };
 
   const filteredChallans = challans.filter((c) => {
+    const q = debouncedSearchQuery.toLowerCase();
     const matchesSearch =
-      c.challan_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.registration_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.violation_title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.state.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.issuing_authority.toLowerCase().includes(searchQuery.toLowerCase());
+      c.challan_number.toLowerCase().includes(q) ||
+      c.registration_number.toLowerCase().includes(q) ||
+      c.violation_title.toLowerCase().includes(q) ||
+      c.state.toLowerCase().includes(q) ||
+      c.issuing_authority.toLowerCase().includes(q);
 
     if (!matchesSearch) return false;
 
@@ -455,41 +458,41 @@ export const ChallanView: React.FC = () => {
 
   return (
     <div className="flex flex-col w-full max-w-full gap-6 text-on-surface overflow-hidden">
-      {/* Header Banner & Quick Telemetry Metrics */}
+      {/* Header Banner & Quick Info Metrics */}
       <div className="flex flex-col xl:flex-row items-start xl:items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span className="font-telemetry-sm text-xs tracking-wider uppercase text-cyan-400">
+            <span className="w-2 h-2 rounded-full bg-[#E2C27D] animate-pulse"></span>
+            <span className="font-telemetry-sm text-xs tracking-wider uppercase text-[#E2C27D]">
               National Parivahan & State Police Gateway Live • Sync 99.8%
             </span>
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
+          <h1 className="font-heading font-semibold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
             Challan Centre & Regional Portals
           </h1>
-          <p className="font-body-md text-sm text-slate-400 max-w-2xl">
+          <p className="font-body-md text-sm text-[#9A8E7D] max-w-2xl">
             Check traffic citations by state (e.g. Telangana e-Challan, AP Police, BTP, MahaTraffic), verify dashcam evidence contradiction, and dispute erroneous camera penalties.
           </p>
         </div>
 
         {/* Live Settlement Stats Pill Mosaic */}
-        <div className="flex flex-wrap items-center gap-2 bg-[#10203B]/80 border border-white/10 backdrop-blur-xl p-2 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 bg-[#161310]/80 border border-[#C9A45C]/18 backdrop-blur-xl p-2 rounded-xl">
           <div className="px-4 py-1.5 flex flex-col">
-            <span className="font-telemetry-sm text-[10px] text-slate-400 uppercase">OUTSTANDING</span>
+            <span className="font-telemetry-sm text-[10px] text-[#9A8E7D] uppercase">OUTSTANDING</span>
             <span className="font-mono text-lg text-amber-400 font-bold">
               ₹{totalOutstanding.toLocaleString()}
             </span>
           </div>
           <div className="w-px h-8 bg-white/10"></div>
           <div className="px-4 py-1.5 flex flex-col">
-            <span className="font-telemetry-sm text-[10px] text-slate-400 uppercase">TELANGANA PENDING</span>
-            <span className="font-mono text-lg text-cyan-400 font-bold">
+            <span className="font-telemetry-sm text-[10px] text-[#9A8E7D] uppercase">TELANGANA PENDING</span>
+            <span className="font-mono text-lg text-[#E2C27D] font-bold">
               {challans.filter((c) => c.state === 'Telangana' && c.status === 'PENDING').length} Notices
             </span>
           </div>
           <div className="w-px h-8 bg-white/10"></div>
           <div className="px-4 py-1.5 flex flex-col">
-            <span className="font-telemetry-sm text-[10px] text-slate-400 uppercase">RESOLVED (YTD)</span>
+            <span className="font-telemetry-sm text-[10px] text-[#9A8E7D] uppercase">RESOLVED (YTD)</span>
             <span className="font-mono text-lg text-white font-bold">
               ₹{totalResolved.toLocaleString()}
             </span>
@@ -498,15 +501,15 @@ export const ChallanView: React.FC = () => {
       </div>
 
       {/* State / Regional Filter Strip */}
-      <div className="flex flex-col gap-2 p-4 rounded-xl bg-[#10203B]/80 border border-white/10 backdrop-blur-xl">
+      <div className="flex flex-col gap-2 p-4 rounded-xl bg-[#161310]/80 border border-[#C9A45C]/18 backdrop-blur-xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-cyan-400 text-sm">map</span>
+            <span className="material-symbols-outlined text-[#E2C27D] text-sm">map</span>
             <span className="font-mono text-xs text-white uppercase font-bold tracking-wider">
               State & Regional e-Challan Jurisdictions
             </span>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-[11px] text-[#9A8E7D]">
             Select a state to filter notices & access direct state police portals
           </span>
         </div>
@@ -516,8 +519,8 @@ export const ChallanView: React.FC = () => {
             onClick={() => setSelectedRegion('all')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-mono text-xs whitespace-nowrap transition-all border ${
               selectedRegion === 'all'
-                ? 'bg-blue-600 text-white font-bold border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.5)]'
-                : 'bg-white/5 text-slate-400 hover:text-white border-white/10 hover:border-white/20'
+                ? 'bg-[#C9A45C] text-white font-bold border-[#E2C27D] shadow-[0_0_12px_rgba(201,164,92,0.5)]'
+                : 'bg-white/5 text-[#9A8E7D] hover:text-white border-[#C9A45C]/18 hover:border-white/20'
             }`}
           >
             <span>🇮🇳 All-India</span>
@@ -531,13 +534,13 @@ export const ChallanView: React.FC = () => {
             onClick={() => setSelectedRegion('Telangana')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-mono text-xs whitespace-nowrap transition-all border ${
               selectedRegion === 'Telangana'
-                ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.6)]'
-                : 'bg-cyan-950/40 text-cyan-300 hover:bg-cyan-900/60 border-cyan-500/40'
+                ? 'bg-[#C9A45C] text-[#120F0B] font-bold border-cyan-300 shadow-[0_0_16px_rgba(201,164,92,0.6)]'
+                : 'bg-[#1A150F]/80 text-[#ECCF8E] hover:bg-[#2A2218]/90 border-[#C9A45C]/40'
             }`}
           >
             <span>🏛️ Telangana (TS Police)</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-              selectedRegion === 'Telangana' ? 'bg-slate-950 text-cyan-300' : 'bg-cyan-500/20 text-cyan-300'
+              selectedRegion === 'Telangana' ? 'bg-[#0B0A09] text-[#ECCF8E]' : 'bg-[#C9A45C]/18 text-[#ECCF8E]'
             }`}>
               {challans.filter((c) => c.state === 'Telangana').length}
             </span>
@@ -563,8 +566,8 @@ export const ChallanView: React.FC = () => {
                 onClick={() => setSelectedRegion(st.name)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs whitespace-nowrap transition-all border ${
                   isSelected
-                    ? 'bg-blue-600 text-white font-bold border-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.5)]'
-                    : 'bg-white/5 text-slate-400 hover:text-white border-white/10'
+                    ? 'bg-[#C9A45C] text-white font-bold border-[#E2C27D] shadow-[0_0_12px_rgba(201,164,92,0.5)]'
+                    : 'bg-white/5 text-[#9A8E7D] hover:text-white border-[#C9A45C]/18'
                 }`}
               >
                 <span>{st.code} • {st.name}</span>
@@ -580,25 +583,25 @@ export const ChallanView: React.FC = () => {
       </div>
 
       {/* Featured State Gateway Card (Dynamic based on selected state, e.g. Telangana) */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0d1b33] via-[#10203B] to-[#0a1526] border border-cyan-500/30 p-5 shadow-2xl">
-        <div className="absolute top-0 right-0 w-80 h-full bg-cyan-500/5 blur-3xl pointer-events-none"></div>
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#0d1b33] via-[#161310] to-[#0a1526] border border-[#C9A45C]/30 p-5 shadow-2xl">
+        <div className="absolute top-0 right-0 w-80 h-full bg-[#C9A45C]/[0.06] blur-3xl pointer-events-none"></div>
 
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-[#C9A45C]/10 border border-[#C9A45C]/30 flex items-center justify-center text-[#E2C27D] shrink-0">
               <span className="material-symbols-outlined text-2xl">local_police</span>
             </div>
 
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                <span className="font-mono text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-[#C9A45C]/18 text-[#ECCF8E] border border-[#C9A45C]/30">
                   {currentRegionMeta.name.toUpperCase()} REGIONAL AUTHORITY
                 </span>
-                <span className="font-mono text-[11px] text-slate-400 flex items-center gap-1">
+                <span className="font-mono text-[11px] text-[#9A8E7D] flex items-center gap-1">
                   Helpline:{' '}
                   <a
                     href={`tel:${(currentRegionMeta.helpline || '100').split('/')[0].trim().replace(/[^\d+]/g, '')}`}
-                    className="text-cyan-400 hover:underline hover:text-cyan-300 font-bold"
+                    className="text-[#E2C27D] hover:underline hover:text-[#F5E0B0] font-bold"
                     title="Call Regional Traffic Helpline"
                   >
                     {currentRegionMeta.helpline || '100 / 040-27852482'}
@@ -608,7 +611,7 @@ export const ChallanView: React.FC = () => {
               <h2 className="font-heading font-bold text-lg sm:text-xl text-white mt-1">
                 {currentRegionMeta.portal_name}
               </h2>
-              <p className="font-body-sm text-xs text-slate-300 max-w-3xl mt-1 leading-relaxed">
+              <p className="font-body-sm text-xs text-[#C9BFB0] max-w-3xl mt-1 leading-relaxed">
                 {currentRegionMeta.description}
               </p>
             </div>
@@ -619,10 +622,10 @@ export const ChallanView: React.FC = () => {
             {/* Copy Vehicle Plate */}
             <button
               onClick={() => handleCopyPlate(currentRegionMeta.sample_plate)}
-              className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 font-mono text-xs border border-white/10 transition-all cursor-pointer"
+              className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#E6DDD0] font-mono text-xs border border-[#C9A45C]/18 transition-all cursor-pointer"
               title="Click to copy vehicle plate number to clipboard"
             >
-              <span className="material-symbols-outlined text-sm text-cyan-400">
+              <span className="material-symbols-outlined text-sm text-[#E2C27D]">
                 {copiedPlate ? 'done' : 'content_copy'}
               </span>
               <span>{copiedPlate ? `Copied ${currentRegionMeta.sample_plate}!` : `Copy ${currentRegionMeta.sample_plate}`}</span>
@@ -633,7 +636,7 @@ export const ChallanView: React.FC = () => {
               href={currentRegionMeta.portal_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs shadow-[0_0_16px_rgba(34,211,238,0.4)] transition-all cursor-pointer"
+              className="flex-1 lg:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] hover:brightness-110 text-[#120F0B] font-bold text-xs shadow-[0_0_16px_rgba(201,164,92,0.4)] transition-all cursor-pointer"
             >
               <span>Open {currentRegionMeta.name} Portal</span>
               <span className="material-symbols-outlined text-sm">open_in_new</span>
@@ -645,7 +648,7 @@ export const ChallanView: React.FC = () => {
                 href={currentRegionMeta.alt_portal_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 font-medium text-xs border border-white/20 transition-all cursor-pointer"
+                className="flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#E6DDD0] font-medium text-xs border border-white/20 transition-all cursor-pointer"
                 title="Alternative or Central MoRTH Parivahan e-Challan Gateway"
               >
                 <span className="material-symbols-outlined text-xs text-emerald-400">verified</span>
@@ -657,7 +660,7 @@ export const ChallanView: React.FC = () => {
         </div>
 
         {/* Informative Guidance Footer */}
-        <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between text-[11px] text-slate-400 font-mono gap-2">
+        <div className="mt-4 pt-3 border-t border-[#C9A45C]/12 flex flex-wrap items-center justify-between text-[11px] text-[#9A8E7D] font-mono gap-2">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-emerald-400 text-sm">verified</span>
             <span className="text-emerald-400 font-semibold">{currentRegionMeta.status_label}</span>
@@ -665,17 +668,17 @@ export const ChallanView: React.FC = () => {
           <div className="flex items-center gap-3">
             <span>Pay via: {currentRegionMeta.pay_methods}</span>
             <span>•</span>
-            <span className="text-cyan-300">Lok Adalat Concessions Supported</span>
+            <span className="text-[#ECCF8E]">Lok Adalat Concessions Supported</span>
           </div>
         </div>
       </div>
 
       {/* Filter & Action Controls Ribbon */}
-      <div className="flex flex-col gap-4 p-4 rounded-xl bg-[#10203B]/70 border border-white/10 backdrop-blur-xl shadow-lg">
+      <div className="flex flex-col gap-4 p-4 rounded-xl bg-[#161310]/70 border border-[#C9A45C]/18 backdrop-blur-xl shadow-lg">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Search bar */}
           <div className="relative flex-1">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A8E7D] pointer-events-none">
               search
             </span>
             <input
@@ -683,7 +686,7 @@ export const ChallanView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by Challan ID, Vehicle Reg (e.g. TS-09), State, or Violation..."
-              className="w-full bg-[#070e1c] text-white placeholder-slate-500 font-body-sm text-xs pl-11 pr-4 py-2.5 rounded-lg border border-white/10 focus:outline-none focus:border-cyan-400 transition-all"
+              className="w-full bg-[#0E0C0A] text-white placeholder-slate-500 font-body-sm text-xs pl-11 pr-4 py-2.5 rounded-lg border border-[#C9A45C]/18 focus:outline-none focus:border-[#E2C27D] transition-all"
             />
           </div>
 
@@ -691,7 +694,7 @@ export const ChallanView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-body-sm text-xs font-semibold hover:brightness-110 transition-all shadow-[0_0_16px_rgba(77,142,255,0.4)]"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] text-[#120F0B] font-semibold font-body-sm text-xs font-semibold hover:brightness-110 transition-all shadow-[0_0_16px_rgba(201,164,92,0.4)]"
             >
               <span className="material-symbols-outlined text-sm">add</span>
               <span>Manual Notice</span>
@@ -700,13 +703,13 @@ export const ChallanView: React.FC = () => {
         </div>
 
         {/* Pill Quick Status Filters */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#C9A45C]/12">
           <button
             onClick={() => setActiveFilter('all')}
             className={`px-3 py-1 rounded-full font-mono text-xs transition-all ${
               activeFilter === 'all'
-                ? 'bg-blue-600 text-white font-semibold shadow-sm'
-                : 'bg-white/5 text-slate-400 hover:text-white'
+                ? 'bg-[#C9A45C] text-white font-semibold shadow-sm'
+                : 'bg-white/5 text-[#9A8E7D] hover:text-white'
             }`}
           >
             All Notices ({challans.length})
@@ -715,8 +718,8 @@ export const ChallanView: React.FC = () => {
             onClick={() => setActiveFilter('pending')}
             className={`px-3 py-1 rounded-full font-mono text-xs transition-all ${
               activeFilter === 'pending'
-                ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                : 'bg-white/5 text-slate-400 hover:text-white'
+                ? 'bg-amber-500 text-[#120F0B] font-bold shadow-sm'
+                : 'bg-white/5 text-[#9A8E7D] hover:text-white'
             }`}
           >
             Pending Verification ({challans.filter((c) => c.status === 'PENDING').length})
@@ -726,7 +729,7 @@ export const ChallanView: React.FC = () => {
             className={`px-3 py-1 rounded-full font-mono text-xs transition-all ${
               activeFilter === 'disputed'
                 ? 'bg-purple-600 text-white font-semibold shadow-sm'
-                : 'bg-white/5 text-slate-400 hover:text-white'
+                : 'bg-white/5 text-[#9A8E7D] hover:text-white'
             }`}
           >
             Disputed / In Review ({challans.filter((c) => c.status === 'DISPUTED' || c.status === 'UNDER_REVIEW').length})
@@ -736,7 +739,7 @@ export const ChallanView: React.FC = () => {
             className={`px-3 py-1 rounded-full font-mono text-xs transition-all ${
               activeFilter === 'paid'
                 ? 'bg-emerald-600 text-white font-semibold shadow-sm'
-                : 'bg-white/5 text-slate-400 hover:text-white'
+                : 'bg-white/5 text-[#9A8E7D] hover:text-white'
             }`}
           >
             Paid & Settled ({challans.filter((c) => c.status === 'PAID').length})
@@ -747,10 +750,10 @@ export const ChallanView: React.FC = () => {
       {/* Main Workspace Split Grid: Table View + Dynamic Right Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Primary Challan Registry Table (8 cols) */}
-        <div className="xl:col-span-8 flex flex-col rounded-xl bg-[#10203B]/70 border border-white/10 backdrop-blur-2xl shadow-xl overflow-hidden">
-          <div className="px-6 py-4 bg-[#070e1c]/90 border-b border-white/10 flex items-center justify-between">
+        <div className="xl:col-span-8 flex flex-col rounded-xl bg-[#161310]/70 border border-[#C9A45C]/18 backdrop-blur-2xl shadow-xl overflow-hidden">
+          <div className="px-6 py-4 bg-[#0E0C0A]/90 border-b border-[#C9A45C]/18 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-cyan-400">verified_user</span>
+              <span className="material-symbols-outlined text-[#E2C27D]">verified_user</span>
               <span className="font-heading font-bold text-base text-white">
                 Active Notice Ledger {selectedRegion !== 'all' ? `• ${selectedRegion}` : ''}
               </span>
@@ -765,13 +768,13 @@ export const ChallanView: React.FC = () => {
                     console.error(e);
                   }
                 }}
-                className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-cyan-300 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 px-2.5 py-1 rounded transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#ECCF8E] bg-[#C9A45C]/14 hover:bg-cyan-500/25 border border-[#C9A45C]/40 px-2.5 py-1 rounded transition-colors cursor-pointer"
                 title="Populate realistic Indian traffic violation examples"
               >
                 <span className="material-symbols-outlined text-xs">auto_awesome</span>
                 <span>+ Load Example Notices</span>
               </button>
-              <span className="font-mono text-[10px] text-slate-400 bg-white/5 border border-white/10 px-2.5 py-1 rounded">
+              <span className="font-mono text-[10px] text-[#9A8E7D] bg-white/5 border border-[#C9A45C]/18 px-2.5 py-1 rounded">
                 STATE POLICE & MORTH SYNC
               </span>
             </div>
@@ -780,7 +783,7 @@ export const ChallanView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#070e1c]/60 text-slate-400 font-mono text-[11px] uppercase tracking-wider border-b border-white/10">
+                <tr className="bg-[#0E0C0A]/60 text-[#9A8E7D] font-mono text-[11px] uppercase tracking-wider border-b border-[#C9A45C]/18">
                   <th className="py-3 px-4">Challan ID & State</th>
                   <th className="py-3 px-4">Vehicle</th>
                   <th className="py-3 px-4">Violation Particulars</th>
@@ -789,17 +792,17 @@ export const ChallanView: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 font-body-sm text-xs text-slate-200">
+              <tbody className="divide-y divide-white/5 font-body-sm text-xs text-[#E6DDD0]">
                 {filteredChallans.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-14 text-center">
                       <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                        <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                        <div className="w-12 h-12 rounded-xl bg-[#C9A45C]/10 border border-[#C9A45C]/30 flex items-center justify-center text-[#E2C27D]">
                           <span className="material-symbols-outlined text-2xl">receipt_long</span>
                         </div>
                         <div>
                           <div className="font-bold text-white text-sm">No Notices on Record</div>
-                          <div className="text-slate-400 font-mono text-xs mt-0.5">
+                          <div className="text-[#9A8E7D] font-mono text-xs mt-0.5">
                             No notices match the selected criteria for {selectedRegion === 'all' ? 'All India' : selectedRegion}.
                           </div>
                         </div>
@@ -812,7 +815,7 @@ export const ChallanView: React.FC = () => {
                               console.error(e);
                             }
                           }}
-                          className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-semibold text-xs shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all cursor-pointer active:scale-95"
+                          className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] hover:from-[#C9A45C] hover:to-[#E2C27D] text-[#120F0B] font-semibold font-semibold text-xs shadow-[0_0_20px_rgba(201,164,92,0.3)] transition-all cursor-pointer active:scale-95"
                         >
                           <span className="material-symbols-outlined text-sm">auto_awesome</span>
                           <span>Populate Real-World Indian Examples</span>
@@ -830,30 +833,30 @@ export const ChallanView: React.FC = () => {
                         onClick={() => setSelectedChallan(c)}
                         className={`transition-all cursor-pointer group ${
                           isSelected
-                            ? 'bg-[#162B4D]/90 border-l-4 border-cyan-400'
+                            ? 'bg-[#221D17]/90 border-l-4 border-[#E2C27D]'
                             : 'hover:bg-white/5'
                         }`}
                       >
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                              isTelangana ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30' : 'bg-white/5 text-slate-300 border border-white/10'
+                              isTelangana ? 'bg-[#C9A45C]/10 text-[#E2C27D] border border-[#C9A45C]/30' : 'bg-white/5 text-[#C9BFB0] border border-[#C9A45C]/18'
                             }`}>
                               <span className="material-symbols-outlined text-base">domain_verification</span>
                             </div>
                             <div className="flex flex-col">
-                              <span className="font-mono text-cyan-400 font-bold tracking-tight">
+                              <span className="font-mono text-[#E2C27D] font-bold tracking-tight">
                                 {c.challan_number}
                               </span>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span className={`px-1.5 py-0.2 rounded font-mono text-[9px] font-bold ${
                                   isTelangana
-                                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                                    : 'bg-white/10 text-slate-300'
+                                    ? 'bg-[#C9A45C]/18 text-[#ECCF8E] border border-[#C9A45C]/30'
+                                    : 'bg-white/10 text-[#C9BFB0]'
                                 }`}>
                                   {c.state}
                                 </span>
-                                <span className="font-mono text-[10px] text-slate-400">
+                                <span className="font-mono text-[10px] text-[#9A8E7D]">
                                   {c.source}
                                 </span>
                               </div>
@@ -863,7 +866,7 @@ export const ChallanView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex flex-col">
                             <span className="font-mono font-semibold text-white">{c.registration_number}</span>
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[10px] text-[#9A8E7D]">
                               {c.issuing_authority}
                             </span>
                           </div>
@@ -871,11 +874,11 @@ export const ChallanView: React.FC = () => {
                         <td className="py-3.5 px-4 max-w-xs">
                           <div className="flex flex-col">
                             <span className="font-medium text-white line-clamp-1">{c.violation_title}</span>
-                            <span className="font-mono text-[10px] text-slate-400">
+                            <span className="font-mono text-[10px] text-[#9A8E7D]">
                               {c.location} • {new Date(c.violation_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                             </span>
                             <div className="flex items-center gap-1.5 mt-1">
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 text-cyan-400 font-mono text-[9px] border border-cyan-500/20">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#14110E] text-[#E2C27D] font-mono text-[9px] border border-[#C9A45C]/22">
                                 <span className="material-symbols-outlined text-[10px]">videocam</span> 1 Dashcam Sync
                               </span>
                             </div>
@@ -884,7 +887,7 @@ export const ChallanView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <span
                             className={`font-mono font-bold ${
-                              c.status === 'PAID' ? 'text-slate-400 line-through' : 'text-amber-400'
+                              c.status === 'PAID' ? 'text-[#9A8E7D] line-through' : 'text-amber-400'
                             }`}
                           >
                             ₹{c.fine_amount.toLocaleString()}
@@ -897,8 +900,8 @@ export const ChallanView: React.FC = () => {
                             </span>
                           )}
                           {(c.status === 'DISPUTED' || c.status === 'UNDER_REVIEW') && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 font-mono text-[10px] border border-purple-500/30">
-                              <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Dispute Lodged
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#C9A45C]/13 text-[#E2C992] font-mono text-[10px] border border-[#C9A45C]/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#D4B066]"></span> Dispute Lodged
                             </span>
                           )}
                           {c.status === 'PAID' && (
@@ -913,7 +916,7 @@ export const ChallanView: React.FC = () => {
                               e.stopPropagation();
                               setSelectedChallan(c);
                             }}
-                            className="px-2.5 py-1 rounded bg-[#162B4D] hover:bg-blue-600 text-cyan-300 hover:text-white font-mono text-xs border border-white/10 transition-all"
+                            className="px-2.5 py-1 rounded bg-[#221D17] hover:bg-[#C9A45C] text-[#ECCF8E] hover:text-[#120F0B] font-semibold font-mono text-xs border border-[#C9A45C]/18 transition-all"
                           >
                             Inspect
                           </button>
@@ -926,14 +929,14 @@ export const ChallanView: React.FC = () => {
             </table>
           </div>
 
-          <div className="p-4 bg-[#070e1c]/80 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="p-4 bg-[#0E0C0A]/80 border-t border-[#C9A45C]/18 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-emerald-400 text-base">check_circle</span>
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[11px] text-[#9A8E7D]">
                 Connected vehicles synced against State Police and Parivahan registers.
               </span>
             </div>
-            <span className="font-mono text-[11px] text-slate-400">
+            <span className="font-mono text-[11px] text-[#9A8E7D]">
               Showing {filteredChallans.length} of {challans.length} entries
             </span>
           </div>
@@ -941,17 +944,17 @@ export const ChallanView: React.FC = () => {
 
         {/* Right Detailed Inspector / Evidence & Dispute Verification Drawer (4 cols) */}
         {selectedChallan ? (
-          <div className="xl:col-span-4 flex flex-col gap-4 rounded-xl bg-[#10203B]/80 border border-white/10 backdrop-blur-2xl p-6 shadow-2xl">
+          <div className="xl:col-span-4 flex flex-col gap-4 rounded-xl bg-[#161310]/80 border border-[#C9A45C]/18 backdrop-blur-2xl p-6 shadow-2xl">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-[#C9A45C]/18 pb-3">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] text-cyan-400 font-bold tracking-wider">
+                <span className="font-mono text-[10px] text-[#E2C27D] font-bold tracking-wider">
                   CHALLAN INVESTIGATION HUD
                 </span>
                 <span className="font-heading font-bold text-base text-white">
                   {selectedChallan.challan_number}
                 </span>
-                <span className="font-mono text-[10px] text-slate-400">
+                <span className="font-mono text-[10px] text-[#9A8E7D]">
                   {selectedChallan.issuing_authority} ({selectedChallan.state})
                 </span>
               </div>
@@ -959,7 +962,7 @@ export const ChallanView: React.FC = () => {
                 href={selectedChallan.payment_url || 'https://echallan.tspolice.gov.in/'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-400 font-mono text-[11px] hover:bg-cyan-500/20 border border-cyan-500/30"
+                className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#C9A45C]/10 text-[#E2C27D] font-mono text-[11px] hover:bg-[#C9A45C]/18 border border-[#C9A45C]/30"
               >
                 <span>{selectedChallan.state === 'Telangana' ? 'TS eChallan' : 'Portal'}</span>
                 <span className="material-symbols-outlined text-xs">open_in_new</span>
@@ -968,32 +971,32 @@ export const ChallanView: React.FC = () => {
 
             {/* Evidence Split Visual */}
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between font-mono text-[10px] text-slate-400 uppercase">
-                <span>Correlated Visual Telemetry</span>
+              <div className="flex items-center justify-between font-mono text-[10px] text-[#9A8E7D] uppercase">
+                <span>Correlated Visual Info</span>
                 <span className="text-emerald-400 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Timestamp Match (Δt = 0.02s)
                 </span>
               </div>
 
-              <div className="relative w-full h-44 rounded-lg overflow-hidden bg-slate-900 border border-white/10">
-                <img
+              <div className="relative w-full h-44 rounded-lg overflow-hidden bg-[#14110E] border border-[#C9A45C]/18">
+                <img loading="lazy" decoding="async"
                   className="w-full h-full object-cover opacity-85"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLnTE4iLB8wAiX15_4TVSw3Q6iGhgtXj-lP-7sS3gy1vZC4YDs8sEJPa5iIko9S1-y6y0WUQODRapsUEoGCW33oe2TZ_fbucFdCJ9XT7BUKwWimeU3ySRf1qh-hXwa3g_nmaAEiu9X9h5etWa2yxxkmTEbNJ_vbfAiukPgy5KJK9T4v0ZVRJgGT_Bo9OTB_g83TeKsNaqETKh7jW8-Ck3tZ2_2WxBTtB9RW7HTp8wVBmTMPtQ4JwV6Ag"
                   alt="Speed enforcement evidence comparison"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-transparent to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0A09] via-transparent to-transparent"></div>
 
-                <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-950/90 border border-red-500/30">
+                <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0B0A09]/90 border border-red-500/30">
                   <span className="font-mono text-[9px] text-red-400">Radar Log: 72.4 km/h</span>
                 </div>
-                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-500/30">
-                  <span className="font-mono text-[9px] text-cyan-400">Dashcam GPS: 49.1 km/h</span>
+                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#0B0A09]/90 border border-[#C9A45C]/30">
+                  <span className="font-mono text-[9px] text-[#E2C27D]">Dashcam GPS: 49.1 km/h</span>
                 </div>
 
-                <div className="absolute bottom-2 inset-x-2 p-1.5 rounded bg-slate-950/90 backdrop-blur-md flex items-center justify-between border border-emerald-500/30">
+                <div className="absolute bottom-2 inset-x-2 p-1.5 rounded bg-[#0B0A09]/90 backdrop-blur-md flex items-center justify-between border border-emerald-500/30">
                   <div className="flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-emerald-400 text-sm">verified</span>
-                    <span className="text-[10px] text-white font-medium">Telemetry Contradiction Detected</span>
+                    <span className="text-[10px] text-white font-medium">Info Contradiction Detected</span>
                   </div>
                   <span className="font-mono text-[9px] text-emerald-400 font-bold">96.4% DISPUTE FIT</span>
                 </div>
@@ -1001,21 +1004,21 @@ export const ChallanView: React.FC = () => {
             </div>
 
             {/* AI Inference Callout Box */}
-            <div className="p-3.5 rounded-lg bg-[#070e1c] border border-white/5 flex flex-col gap-1">
-              <div className="flex items-center gap-1.5 text-cyan-400">
+            <div className="p-3.5 rounded-lg bg-[#0E0C0A] border border-[#C9A45C]/12 flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-[#E2C27D]">
                 <span className="material-symbols-outlined text-base">psychology</span>
                 <span className="font-mono text-[10px] font-semibold uppercase">
                   AI Road Intelligence Insight
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[#C9BFB0] leading-relaxed">
                 Vehicle CAN bus stream records cruise control clamped to 49 km/h at {selectedChallan.location}. Radar speed tag likely triggered by adjacent heavy vehicle in Lane 1.
               </p>
             </div>
 
             {/* Dispute Workflow Stepper */}
             <div className="flex flex-col gap-2 pt-1">
-              <span className="font-mono text-[10px] text-slate-400 uppercase">Resolution Pipeline</span>
+              <span className="font-mono text-[10px] text-[#9A8E7D] uppercase">Resolution Pipeline</span>
               <div className="flex flex-col gap-1 text-xs">
                 <div className="flex items-center gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono text-[10px] font-bold">
@@ -1023,7 +1026,7 @@ export const ChallanView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-white font-medium">1. Notice Received & Parsed</span>
-                    <span className="text-[10px] text-slate-400 block font-mono">
+                    <span className="text-[10px] text-[#9A8E7D] block font-mono">
                       {selectedChallan.state} Police Digital Feed
                     </span>
                   </div>
@@ -1037,31 +1040,31 @@ export const ChallanView: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-white font-medium">2. Dashcam Video Locked</span>
-                    <span className="text-[10px] text-slate-400 block font-mono">Telemetry hash verified</span>
+                    <span className="text-[10px] text-[#9A8E7D] block font-mono">Info hash verified</span>
                   </div>
                 </div>
 
-                <div className="w-0.5 h-2 bg-cyan-400 ml-2.5"></div>
+                <div className="w-0.5 h-2 bg-[#E2C27D] ml-2.5"></div>
 
                 <div className="flex items-center gap-2.5">
-                  <div className="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center font-mono text-[10px] font-bold animate-pulse">
+                  <div className="w-5 h-5 rounded-full bg-[#E2C27D] text-[#120F0B] flex items-center justify-center font-mono text-[10px] font-bold animate-pulse">
                     3
                   </div>
                   <div>
-                    <span className="text-cyan-400 font-semibold">3. File E-Grievance Dispute</span>
-                    <span className="text-[10px] text-slate-400 block font-mono">Automated pre-draft ready</span>
+                    <span className="text-[#E2C27D] font-semibold">3. File E-Grievance Dispute</span>
+                    <span className="text-[10px] text-[#9A8E7D] block font-mono">Automated pre-draft ready</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Financial Breakdown & Action Buttons */}
-            <div className="flex flex-col gap-2 bg-[#070e1c] p-3.5 rounded-lg border border-white/5">
-              <div className="flex justify-between text-xs text-slate-400 font-mono">
+            <div className="flex flex-col gap-2 bg-[#0E0C0A] p-3.5 rounded-lg border border-[#C9A45C]/12">
+              <div className="flex justify-between text-xs text-[#9A8E7D] font-mono">
                 <span>Base Fine Amount</span>
                 <span className="text-white font-bold">₹{selectedChallan.fine_amount.toLocaleString()}.00</span>
               </div>
-              <div className="flex justify-between text-xs text-slate-400 font-mono">
+              <div className="flex justify-between text-xs text-[#9A8E7D] font-mono">
                 <span>State Portal Fee</span>
                 <span className="text-emerald-400 font-semibold">₹0.00 (Waived)</span>
               </div>
@@ -1077,14 +1080,14 @@ export const ChallanView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <button
                     onClick={() => setDisputeModalOpen(true)}
-                    className="w-full py-2 px-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 font-medium text-xs transition-all flex items-center justify-center gap-1 border border-purple-500/30"
+                    className="w-full py-2 px-2 rounded-lg bg-[#C9A45C]/16 hover:bg-purple-500/30 text-[#E2C992] font-medium text-xs transition-all flex items-center justify-center gap-1 border border-[#C9A45C]/30"
                   >
                     <span className="material-symbols-outlined text-sm">draw</span>
                     <span>Draft Dispute</span>
                   </button>
                   <button
                     onClick={() => handleSettleOnline(selectedChallan)}
-                    className="w-full py-2 px-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs hover:brightness-110 transition-all flex items-center justify-center gap-1 shadow-sm"
+                    className="w-full py-2 px-2 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] text-[#120F0B] font-bold text-xs hover:brightness-110 transition-all flex items-center justify-center gap-1 shadow-sm"
                   >
                     <span className="material-symbols-outlined text-sm">credit_card</span>
                     <span>Settle on {selectedChallan.state === 'Telangana' ? 'TS Police' : 'Portal'}</span>
@@ -1098,8 +1101,8 @@ export const ChallanView: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="xl:col-span-4 rounded-xl bg-[#10203B]/70 border border-white/10 p-8 text-center text-slate-400 font-mono text-xs">
-            Select a notice to view telemetry correlation and dispute intelligence.
+          <div className="xl:col-span-4 rounded-xl bg-[#161310]/70 border border-[#C9A45C]/18 p-8 text-center text-[#9A8E7D] font-mono text-xs">
+            Select a notice to view info correlation and dispute intelligence.
           </div>
         )}
       </div>
@@ -1107,15 +1110,15 @@ export const ChallanView: React.FC = () => {
       {/* Manual Notice Creation Modal with State Selection */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 max-w-lg w-full shadow-2xl border border-white/10 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <div className="titanium-panel p-6 max-w-lg w-full shadow-2xl border border-[#C9A45C]/18 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-cyan-400">post_add</span>
+                <span className="material-symbols-outlined text-[#E2C27D]">post_add</span>
                 <h3 className="font-heading font-bold text-base text-white">Record Manual Traffic Notice</h3>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#9A8E7D] hover:text-white"
               >
                 ✕
               </button>
@@ -1124,13 +1127,13 @@ export const ChallanView: React.FC = () => {
             <form onSubmit={handleAddManualNotice} className="flex flex-col gap-3 text-xs">
               {/* State / Regional Jurisdiction Dropdown */}
               <div>
-                <label className="text-slate-400 mb-1 block font-mono text-[11px] uppercase">
+                <label className="text-[#9A8E7D] mb-1 block font-mono text-[11px] uppercase">
                   State / Regional Jurisdiction
                 </label>
                 <select
                   value={newNotice.state}
                   onChange={(e) => handleStateChange(e.target.value)}
-                  className="w-full bg-[#070e1c] border border-cyan-500/40 rounded-lg p-2.5 text-white font-mono"
+                  className="w-full bg-[#0E0C0A] border border-[#C9A45C]/40 rounded-lg p-2.5 text-white font-mono"
                 >
                   <option value="Telangana">🏛️ Telangana (TS Police e-Challan)</option>
                   <option value="Andhra Pradesh">🏛️ Andhra Pradesh (AP Police e-Challan)</option>
@@ -1148,96 +1151,96 @@ export const ChallanView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-slate-400 mb-1 block">Vehicle Registration</label>
+                  <label className="text-[#9A8E7D] mb-1 block">Vehicle Registration</label>
                   <input
                     type="text"
                     required
                     value={newNotice.registration_number}
                     onChange={(e) => handleRegChange(e.target.value)}
-                    className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white font-mono uppercase"
+                    className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white font-mono uppercase"
                     placeholder="e.g. TS-09-EA-4020"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 mb-1 block">Challan Number / Ref</label>
+                  <label className="text-[#9A8E7D] mb-1 block">Challan Number / Ref</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. CH-TS-HYD-2026-904"
                     value={newNotice.challan_number}
                     onChange={(e) => setNewNotice({ ...newNotice, challan_number: e.target.value })}
-                    className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white font-mono"
+                    className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-400 mb-1 block">Violation Nature</label>
+                <label className="text-[#9A8E7D] mb-1 block">Violation Nature</label>
                 <input
                   type="text"
                   required
                   value={newNotice.violation_title}
                   onChange={(e) => setNewNotice({ ...newNotice, violation_title: e.target.value })}
-                  className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white"
+                  className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-slate-400 mb-1 block">Fine Amount (₹)</label>
+                  <label className="text-[#9A8E7D] mb-1 block">Fine Amount (₹)</label>
                   <input
                     type="number"
                     required
                     value={newNotice.fine_amount}
                     onChange={(e) => setNewNotice({ ...newNotice, fine_amount: Number(e.target.value) })}
-                    className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white font-mono"
+                    className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 mb-1 block">Issuing Authority</label>
+                  <label className="text-[#9A8E7D] mb-1 block">Issuing Authority</label>
                   <input
                     type="text"
                     required
                     value={newNotice.issuing_authority}
                     onChange={(e) => setNewNotice({ ...newNotice, issuing_authority: e.target.value })}
-                    className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white"
+                    className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-400 mb-1 block">Location</label>
+                <label className="text-[#9A8E7D] mb-1 block">Location</label>
                 <input
                   type="text"
                   required
                   value={newNotice.location}
                   onChange={(e) => setNewNotice({ ...newNotice, location: e.target.value })}
-                  className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-white"
+                  className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-white"
                 />
               </div>
 
               <div>
-                <label className="text-slate-400 mb-1 block">Official Payment URL</label>
+                <label className="text-[#9A8E7D] mb-1 block">Official Payment URL</label>
                 <input
                   type="url"
                   required
                   value={newNotice.payment_url}
                   onChange={(e) => setNewNotice({ ...newNotice, payment_url: e.target.value })}
-                  className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2 text-cyan-400 font-mono text-[11px]"
+                  className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2 text-[#E2C27D] font-mono text-[11px]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-[#C9A45C]/18">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300"
+                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#C9BFB0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold"
+                  className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] text-[#120F0B] font-semibold font-semibold"
                 >
                   Record Notice
                 </button>
@@ -1250,9 +1253,9 @@ export const ChallanView: React.FC = () => {
       {/* Dispute Modal */}
       {disputeModalOpen && selectedChallan && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 max-w-lg w-full shadow-2xl border border-white/10 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
-              <div className="flex items-center gap-2 text-purple-400">
+          <div className="titanium-panel p-6 max-w-lg w-full shadow-2xl border border-[#C9A45C]/18 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
+              <div className="flex items-center gap-2 text-[#D4B574]">
                 <span className="material-symbols-outlined">gavel</span>
                 <h3 className="font-heading font-bold text-base text-white">
                   File Evidence Dispute • {selectedChallan.challan_number}
@@ -1260,38 +1263,38 @@ export const ChallanView: React.FC = () => {
               </div>
               <button
                 onClick={() => setDisputeModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#9A8E7D] hover:text-white"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 mb-3">
-              This automated filing compiles your dashcam video clip, GPS velocity log, and CAN bus telemetry into an official legal contradiction pack for {selectedChallan.state} Police & Virtual Court.
+            <p className="text-xs text-[#C9BFB0] mb-3">
+              This automated filing compiles your dashcam video clip, GPS velocity log, and CAN bus info into an official legal contradiction pack for {selectedChallan.state} Police & Virtual Court.
             </p>
 
-            <div className="p-3 rounded-lg bg-[#070e1c] border border-purple-500/30 text-xs mb-3 font-mono">
-              <div className="text-purple-300 font-bold mb-1">Attached Evidence Manifest:</div>
-              <div className="text-slate-300">• Jurisdiction: {selectedChallan.issuing_authority} ({selectedChallan.state})</div>
-              <div className="text-slate-300">• Speed Contradiction: 49.1 km/h (GPS) vs 72.4 km/h (Radar)</div>
-              <div className="text-slate-300">• AI Bounding Box & Signboard Verification: IRC:67-2012</div>
+            <div className="p-3 rounded-lg bg-[#0E0C0A] border border-[#C9A45C]/30 text-xs mb-3 font-mono">
+              <div className="text-[#E2C992] font-bold mb-1">Attached Evidence Manifest:</div>
+              <div className="text-[#C9BFB0]">• Jurisdiction: {selectedChallan.issuing_authority} ({selectedChallan.state})</div>
+              <div className="text-[#C9BFB0]">• Speed Contradiction: 49.1 km/h (GPS) vs 72.4 km/h (Radar)</div>
+              <div className="text-[#C9BFB0]">• AI Bounding Box & Signboard Verification: IRC:67-2012</div>
             </div>
 
             <div>
-              <label className="text-slate-400 text-xs mb-1 block">Dispute Statement for Lok Adalat / Commissionerate</label>
+              <label className="text-[#9A8E7D] text-xs mb-1 block">Dispute Statement for Lok Adalat / Commissionerate</label>
               <textarea
                 rows={3}
                 value={disputeReason}
                 onChange={(e) => setDisputeReason(e.target.value)}
-                className="w-full bg-[#070e1c] border border-white/10 rounded-lg p-2.5 text-xs text-white"
+                className="w-full bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-2.5 text-xs text-white"
               ></textarea>
             </div>
 
-            <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-[#C9A45C]/18">
               <button
                 type="button"
                 onClick={() => setDisputeModalOpen(false)}
-                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#C9BFB0] text-xs"
               >
                 Dismiss
               </button>
@@ -1299,7 +1302,7 @@ export const ChallanView: React.FC = () => {
                 type="button"
                 disabled={submittingDispute}
                 onClick={handleFileDispute}
-                className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs flex items-center gap-1.5"
+                className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-[#B89143] text-white font-semibold text-xs flex items-center gap-1.5"
               >
                 {submittingDispute ? 'Lodging Dispute...' : `Submit to ${selectedChallan.state} Portal`}
               </button>

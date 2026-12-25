@@ -1,0 +1,40 @@
+name: MyRoad Buddy CI/CD & Safe Rollback
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -r requirements-deploy.txt pytest
+
+      - name: Run Integration & Security Tests
+        run: pytest test_aerovision_platform.py test_navigation_alerts.py test_production_hardening.py -v
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Automated Rollback Guard Example (Health Check Gate)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "On live deploy, tag current image as :previous before rollout."
+          echo "If /api/health fails after rollout, automatically restore :previous:"
+          echo "  docker compose up -d --no-deps api-1 api-2 (using previous tag)"

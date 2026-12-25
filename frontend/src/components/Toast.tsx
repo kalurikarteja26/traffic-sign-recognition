@@ -24,7 +24,7 @@ export const toast = {
   warning: (message: string, title = 'Cautionary Notice', duration = 4000) => {
     emit({ id: Math.random().toString(36).substring(2, 9), type: 'warning', title, message, duration });
   },
-  info: (message: string, title = 'Cockpit Telemetry', duration = 3500) => {
+  info: (message: string, title = 'Update', duration = 3500) => {
     emit({ id: Math.random().toString(36).substring(2, 9), type: 'info', title, message, duration });
   },
 };
@@ -75,28 +75,28 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
 
   const config = {
     success: {
-      bg: 'bg-[#091f1a]/95 border-emerald-500/50 text-emerald-300',
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />,
-      glow: 'shadow-[0_8px_30px_rgba(16,185,129,0.25)]',
-      bar: 'bg-emerald-400',
+      bg: 'bg-[#101A15]/95 border-[#4FA07B]/50 text-[#A8D5BE]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[#6BBF96] shrink-0" />,
+      glow: 'shadow-[0_12px_36px_rgba(0,0,0,0.65)]',
+      bar: 'bg-[#4FA07B]',
     },
     error: {
-      bg: 'bg-[#230f14]/95 border-red-500/50 text-red-300',
-      icon: <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />,
-      glow: 'shadow-[0_8px_30px_rgba(239,68,68,0.25)]',
-      bar: 'bg-red-400',
+      bg: 'bg-[#1E1211]/95 border-[#C25A52]/50 text-[#E5ACA7]',
+      icon: <AlertCircle className="w-5 h-5 text-[#DB7A72] shrink-0" />,
+      glow: 'shadow-[0_12px_36px_rgba(0,0,0,0.65)]',
+      bar: 'bg-[#C25A52]',
     },
     warning: {
-      bg: 'bg-[#241a0b]/95 border-amber-500/50 text-amber-300',
-      icon: <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />,
-      glow: 'shadow-[0_8px_30px_rgba(245,158,11,0.25)]',
-      bar: 'bg-amber-400',
+      bg: 'bg-[#1E170E]/95 border-[#D49B4B]/50 text-[#EBD09B]',
+      icon: <AlertTriangle className="w-5 h-5 text-[#E4B263] shrink-0" />,
+      glow: 'shadow-[0_12px_36px_rgba(0,0,0,0.65)]',
+      bar: 'bg-[#D49B4B]',
     },
     info: {
-      bg: 'bg-[#08182b]/95 border-cyan-500/50 text-cyan-300',
-      icon: <Info className="w-5 h-5 text-cyan-400 shrink-0" />,
-      glow: 'shadow-[0_8px_30px_rgba(34,211,238,0.25)]',
-      bar: 'bg-cyan-400',
+      bg: 'bg-[#181410]/95 border-[#C9A45C]/50 text-[#E8D5A8]',
+      icon: <Info className="w-5 h-5 text-[#E2C27D] shrink-0" />,
+      glow: 'shadow-[0_12px_36px_rgba(0,0,0,0.65)]',
+      bar: 'bg-[#C9A45C]',
     },
   }[toast.type];
 

@@ -34,5 +34,19 @@ class Settings(BaseModel):
     ]
     MODEL_CHECKPOINT_PATH: str = str(BASE_DIR / "models" / "rto_best.pth")
     GOOGLE_MAPS_API_KEY: str = os.getenv("GOOGLE_MAPS_API_KEY", "")
+    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    CACHE_ENABLED: bool = os.getenv("CACHE_ENABLED", "true").lower() not in ("0", "false", "no")
+    COOKIE_NAME: str = "myroad_session"
+    COOKIE_SECURE: bool = os.getenv("ENVIRONMENT", "development").lower() == "production"
+    REQUEST_TIMEOUT_SECONDS: float = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "30"))
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() not in ("0", "false", "no")
+    RATE_LIMIT_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "120"))
+    AUTH_RATE_LIMIT_PER_MINUTE: int = int(os.getenv("AUTH_RATE_LIMIT_PER_MINUTE", "20"))
+    OTEL_EXPORTER_OTLP_ENDPOINT: str = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+    # Official / Licensed Vehicle Registry Provider keys (STRICTLY SERVER-SIDE)
+    API_SETU_CLIENT_ID: str = os.getenv("API_SETU_CLIENT_ID", "")
+    API_SETU_API_KEY: str = os.getenv("API_SETU_API_KEY", "")
+    SUREPASS_API_TOKEN: str = os.getenv("SUREPASS_API_TOKEN", "")
+    DIGILOCKER_CLIENT_ID: str = os.getenv("DIGILOCKER_CLIENT_ID", "")
 
 settings = Settings()

@@ -1,0 +1,73 @@
+# Production Horizontal Scaling Stack for MyRoad Buddy
+# Includes: Nginx load balancer, 2 stateless FastAPI replicas, Redis cache/queue/rate-limiter,
+# PostgreSQL primary database, and automated daily DB backup sidecar.
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-1
+      - api-2
+    restart: unless-stopped
+
+  api-1: &api_base
+    build: .
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://myroad:change_me@postgres:5432/myroad_db
+      REDIS_URL: redis://redis:6379/0
+      CACHE_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+      REQUEST_TIMEOUT_SECONDS: "30"
+    depends_on:
+      - postgres
+      - redis
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  api-2:
+    <<: *api_base
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myroad_db
+      POSTGRES_USER: myroad
+      POSTGRES_PASSWORD: change_me
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  db-backup:
+    image: postgres:16-alpine
+    depends_on:
+      - postgres
+    volumes:
+      - ./backups:/backups
+    environment:
+      PGPASSWORD: change_me
+    entrypoint: >
+      sh -c "while true; do
+        pg_dump -h postgres -U myroad myroad_db | gzip > /backups/myroad_$$(date +%Y%m%d_%H%M%S).sql.gz;
+        find /backups -name 'myroad_*.sql.gz' -mtime +14 -delete;
+        sleep 86400;
+      done"
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  postgres_data:

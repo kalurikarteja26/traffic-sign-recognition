@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import { toast } from '../components/Toast';
+import { PasswordInput } from '../components/PasswordInput';
 
 interface ProfileViewProps {
   user: any;
@@ -36,7 +37,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
       const updated = await api.updateProfile({ full_name: fullName, phone });
       onUserUpdated(updated);
       setProfileMsg('Profile updated successfully.');
-      toast.success('Pilot profile credentials and emergency contact synchronized.');
+      toast.success('Driver profile credentials and emergency contact synchronized.');
     } catch (err: any) {
       toast.error(err.message || 'Failed to update profile.');
     } finally {
@@ -52,7 +53,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
     try {
       await api.changePassword({ current_password: currentPassword, new_password: newPassword });
       setPwdMsg('Password updated successfully.');
-      toast.success('Cockpit security password updated successfully.');
+      toast.success('Dashboard security password updated successfully.');
       setCurrentPassword('');
       setNewPassword('');
     } catch (err: any) {
@@ -74,7 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
       a.download = `aerovision_userdata_${user.id}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Machine-readable telemetry archive exported.');
+      toast.success('Machine-readable info archive exported.');
     } catch (err: any) {
       toast.error(err.message || 'Export failed.');
     } finally {
@@ -83,14 +84,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm('WARNING: Are you sure you want to permanently delete your AeroVision account? This will permanently delete your vehicles, challans, and dashcam videos.')) {
+    if (!window.confirm('WARNING: Are you sure you want to permanently delete your MyRoad Buddy account? This will permanently delete your vehicles, fines, and dashcam videos.')) {
       return;
     }
     const doubleCheck = window.prompt("Type 'DELETE' to confirm permanent removal:");
     if (doubleCheck === 'DELETE') {
       try {
         await api.deleteAccount();
-        toast.info('Your AeroVision account and linked telemetry records have been purged.');
+        toast.info('Your MyRoad Buddy account and saved records have been purged.');
         onLogout();
       } catch (err: any) {
         toast.error(err.message || 'Failed to delete account.');
@@ -103,18 +104,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
       {/* Header Bar */}
       <div className="titanium-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-telemetry text-blue-400 uppercase tracking-widest mb-1">
+          <div className="flex items-center gap-2 text-xs font-telemetry text-[#D9BA76] uppercase tracking-widest mb-1">
             <span className="pulse-online"></span> ACCOUNT IDENTITY & SECURITY
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-3xl text-white">
+          <h1 className="font-heading font-semibold text-2xl sm:text-3xl text-white">
             User Profile & Privacy Center
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#9A8E7D] mt-1">
             Manage your credentials, vehicle owner profile, data retention, and account security.
           </p>
         </div>
 
-        <div className="px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-telemetry font-bold shrink-0">
+        <div className="px-3 py-1.5 rounded-lg bg-[#C9A45C]/10 border border-[#C9A45C]/30 text-[#D9BA76] text-xs font-telemetry font-bold shrink-0">
           ROLE: {user.role?.toUpperCase()}
         </div>
       </div>
@@ -123,7 +124,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
         {/* Personal Details */}
         <div className="titanium-panel p-6 space-y-4">
           <div className="flex items-center gap-2 text-white font-heading font-bold text-base mb-2">
-            <User className="w-5 h-5 text-blue-400" />
+            <User className="w-5 h-5 text-[#D9BA76]" />
             <span>Personal Details</span>
           </div>
 
@@ -136,7 +137,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
 
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+              <label className="block text-xs font-medium text-[#C9BFB0] mb-1">Email Address</label>
               <input
                 type="email"
                 disabled
@@ -145,10 +146,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
               />
               {/* Clickable Email (Item 19) */}
               <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">Verified pilot email</span>
+                <span className="text-[10px] text-[#827666]">Your login email</span>
                 <a
                   href={`mailto:${user.email}`}
-                  className="text-[11px] text-cyan-400 hover:text-cyan-300 hover:underline flex items-center gap-1 font-mono"
+                  className="text-[11px] text-[#E2C27D] hover:text-[#F5E0B0] hover:underline flex items-center gap-1 font-mono"
                   title="Compose email to this address"
                 >
                   <Mail className="w-3 h-3" />
@@ -158,7 +159,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+              <label className="block text-xs font-medium text-[#C9BFB0] mb-1">Full Name</label>
               <input
                 type="text"
                 required
@@ -170,7 +171,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Phone Number</label>
+              <label className="block text-xs font-medium text-[#C9BFB0] mb-1">Phone Number</label>
               <input
                 type="tel"
                 value={phone}
@@ -181,14 +182,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
               {/* Clickable Phone Number (Item 18) */}
               {phone && (
                 <div className="mt-1 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500">Direct dialing enabled</span>
+                  <span className="text-[10px] text-[#827666]">Direct dialing enabled</span>
                   <a
                     href={`tel:${phone.replace(/\s+/g, '')}`}
                     className="text-[11px] text-emerald-400 hover:text-emerald-300 hover:underline flex items-center gap-1 font-mono"
                     title="Dial this phone number"
                   >
                     <Phone className="w-3 h-3" />
-                    <span>Call Pilot ({phone}) →</span>
+                    <span>Call Driver ({phone}) →</span>
                   </a>
                 </div>
               )}
@@ -203,7 +204,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
         {/* Change Password */}
         <div className="titanium-panel p-6 space-y-4">
           <div className="flex items-center gap-2 text-white font-heading font-bold text-base mb-2">
-            <Lock className="w-5 h-5 text-purple-400" />
+            <Lock className="w-5 h-5 text-[#D4B574]" />
             <span>Security & Password</span>
           </div>
 
@@ -223,9 +224,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
 
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Current Password</label>
-              <input
-                type="password"
+              <label className="block text-xs font-medium text-[#C9BFB0] mb-1">Current Password</label>
+              <PasswordInput
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
@@ -235,9 +235,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">New Password</label>
-              <input
-                type="password"
+              <label className="block text-xs font-medium text-[#C9BFB0] mb-1">New Password</label>
+              <PasswordInput
                 required
                 minLength={6}
                 value={newPassword}
@@ -260,8 +259,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
           <Phone className="w-5 h-5 text-red-400" />
           <span>Indian Road Safety & Emergency Assistance</span>
         </div>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          Statutory direct links to national road safety hotlines, highway rescue dispatch, and traffic grievance departments.
+        <p className="text-xs text-[#9A8E7D] leading-relaxed">
+          Official links to national road safety hotlines, highway rescue dispatch, and traffic grievance departments.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
@@ -287,21 +286,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
 
           <a
             href="tel:1095"
-            className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 transition-all flex flex-col gap-1 group"
+            className="p-3 rounded-xl bg-[#C9A45C]/10 border border-[#C9A45C]/30 hover:bg-[#C9A45C]/18 transition-all flex flex-col gap-1 group"
           >
-            <span className="text-[10px] text-blue-300 uppercase font-mono font-bold">Traffic Police Desk</span>
-            <span className="text-lg font-mono font-black text-white group-hover:text-blue-300 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-blue-400" /> 1095
+            <span className="text-[10px] text-[#E8CF96] uppercase font-mono font-bold">Traffic Police Desk</span>
+            <span className="text-lg font-mono font-black text-white group-hover:text-[#F0D69A] flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-[#D9BA76]" /> 1095
             </span>
           </a>
 
           <a
             href="tel:+9118002081033"
-            className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all flex flex-col gap-1 group"
+            className="p-3 rounded-xl bg-[#C9A45C]/10 border border-[#C9A45C]/30 hover:bg-[#C9A45C]/18 transition-all flex flex-col gap-1 group"
           >
-            <span className="text-[10px] text-cyan-300 uppercase font-mono font-bold">AeroVision Cockpit Desk</span>
-            <span className="text-sm font-mono font-black text-white group-hover:text-cyan-300 flex items-center gap-1.5 truncate">
-              <Phone className="w-4 h-4 text-cyan-400 shrink-0" /> 1800-208-1033
+            <span className="text-[10px] text-[#ECCF8E] uppercase font-mono font-bold">MyRoad Buddy Help Desk</span>
+            <span className="text-sm font-mono font-black text-white group-hover:text-[#F5E0B0] flex items-center gap-1.5 truncate">
+              <Phone className="w-4 h-4 text-[#E2C27D] shrink-0" /> 1800-208-1033
             </span>
           </a>
         </div>
@@ -314,29 +313,29 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUserUpdated, o
           <span>Data Governance & Privacy Controls</span>
         </div>
 
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <p className="text-xs text-[#9A8E7D] leading-relaxed">
           In compliance with user data sovereignty standards, you may download a complete machine-readable copy of your profile, registered vehicles, challan records, and safety quiz history, or permanently purge your account from the system.
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#C9A45C]/18">
           <div>
             <div className="text-sm font-bold text-white">Export Personal Data Archive</div>
-            <div className="text-xs text-slate-400">Download all your records in JSON format.</div>
+            <div className="text-xs text-[#9A8E7D]">Download all your records in JSON format.</div>
           </div>
           <button
             onClick={handleExportData}
             disabled={exporting}
             className="btn-secondary text-xs py-2 px-4"
           >
-            <Download className="w-4 h-4 text-blue-400" />
+            <Download className="w-4 h-4 text-[#D9BA76]" />
             <span>{exporting ? 'Generating Archive...' : 'Download JSON Export'}</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#C9A45C]/18">
           <div>
             <div className="text-sm font-bold text-red-400">Permanently Delete Account</div>
-            <div className="text-xs text-slate-400">Purge your vehicles, challans, videos, and profile permanently.</div>
+            <div className="text-xs text-[#9A8E7D]">Purge your vehicles, fines, videos, and profile permanently.</div>
           </div>
           <button
             onClick={handleDeleteAccount}

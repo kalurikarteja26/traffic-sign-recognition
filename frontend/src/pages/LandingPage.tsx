@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  Shield, Car, FileText, BookOpen, Video, Cpu,
-  CheckCircle, ArrowRight, AlertTriangle, Eye, Lock, Sparkles
+  Shield, Car, FileText, BookOpen, Video, Camera,
+  CheckCircle, ArrowRight, Sparkles
 } from 'lucide-react';
 
 interface LandingPageProps {
@@ -16,187 +16,161 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onExploreAI,
 }) => {
   const sampleSigns = [
-    { id: 0, name: 'Stop Sign', tier: 'CRITICAL', icon: '🛑', action: 'Bring vehicle to complete halt before the line.' },
-    { id: 1, name: 'Give Way', tier: 'CRITICAL', icon: '⚠️', action: 'Yield right-of-way to main road traffic.' },
-    { id: 2, name: 'Speed Limit 50', tier: 'WARNING', icon: '⏱️', action: 'Do not exceed posted speed of 50 km/h.' },
-    { id: 43, name: 'Pedestrian Crossing', tier: 'CRITICAL', icon: '🚶', action: 'Decelerate and give way to pedestrians.' },
-    { id: 44, name: 'School Ahead', tier: 'WARNING', icon: '🏫', action: 'Reduce speed; expect children crossing.' },
-    { id: 87, name: 'Hospital', tier: 'INFORMATIONAL', icon: '🏥', action: 'Medical facility ahead; refrain from honking.' },
+    { id: 0, name: 'Stop Sign', tier: 'IMPORTANT', icon: '🛑', action: 'Stop your vehicle fully before the white line.' },
+    { id: 1, name: 'Give Way', tier: 'IMPORTANT', icon: '⚠️', action: 'Let cars on the main road pass first.' },
+    { id: 2, name: 'Speed Limit 50', tier: 'WARNING', icon: '⏱️', action: 'Do not drive faster than 50 km/h here.' },
+    { id: 43, name: 'Pedestrian Crossing', tier: 'IMPORTANT', icon: '🚶', action: 'Slow down and let people walk across safely.' },
+    { id: 44, name: 'School Ahead', tier: 'WARNING', icon: '🏫', action: 'Slow down — children may be crossing.' },
+    { id: 87, name: 'Hospital', tier: 'INFO', icon: '🏥', action: 'Hospital nearby — do not honk.' },
   ];
 
   return (
-    <div className="space-y-24 py-8">
-      {/* Hero Section */}
-      <section className="relative max-w-6xl mx-auto px-4 text-center pt-8 sm:pt-16">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-telemetry font-bold tracking-wide uppercase mb-6 shadow-sm shadow-blue-500/20">
-          <Sparkles className="w-4 h-4 text-blue-400" />
-          <span>Next-Gen Road Safety & Vehicle Intelligence</span>
+    <div className="space-y-24 py-10">
+      <section className="relative max-w-5xl mx-auto px-4 text-center pt-8 sm:pt-16">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#C9A45C]/10 border border-[#C9A45C]/35 text-[#E2C27D] text-[10px] font-mono font-semibold tracking-[0.18em] uppercase mb-8">
+          <Sparkles className="w-3.5 h-3.5 text-[#E2C27D]" />
+          <span>Simple Road Safety App for India</span>
         </div>
 
-        <h1 className="font-heading font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white max-w-4xl mx-auto leading-tight">
-          Intelligent Road Safety for Every Indian Vehicle Owner
+        <h1 className="font-heading font-semibold text-5xl sm:text-6xl lg:text-7xl tracking-wide text-[#F5EFE6] max-w-4xl mx-auto leading-[1.08]">
+          Easy Road Safety for{' '}
+          <span className="italic gold-text-gradient">Every Indian Driver</span>
         </h1>
 
-        <p className="mt-6 text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-          A unified AI-powered platform connecting <span className="text-blue-400 font-medium">Vehicle Garages</span>,{' '}
-          <span className="text-amber-400 font-medium">Traffic Challans</span>,{' '}
-          <span className="text-emerald-400 font-medium">RTO Education</span>, and{' '}
-          <span className="text-purple-400 font-medium">Dashcam Video Intelligence</span>.
+        <div className="heritage-divider w-36 mx-auto my-7" />
+
+        <p className="text-base sm:text-lg text-[#C9BFB0] max-w-2xl mx-auto leading-relaxed font-light">
+          One friendly app to manage <span className="text-[#E2C27D] font-medium">your cars</span>,{' '}
+          <span className="text-[#E4B263] font-medium">traffic fines</span>,{' '}
+          <span className="text-[#80CFA7] font-medium">road sign learning</span>, and{' '}
+          <span className="text-[#F5EFE6] font-medium">dashcam videos</span>.
         </p>
 
-        {/* CTA Buttons */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <button
-            onClick={onOpenAuth}
-            className="btn-primary text-base px-8 py-3.5 shadow-lg shadow-blue-600/30"
-          >
-            <span>Launch AeroVision Platform</span>
-            <ArrowRight className="w-5 h-5" />
+          <button onClick={onOpenAuth} className="btn-primary text-sm px-8 py-3.5 tracking-wide">
+            <span>Open MyRoad Buddy</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
-          <button
-            onClick={onExploreRules}
-            className="btn-secondary text-base px-6 py-3.5"
-          >
-            <BookOpen className="w-5 h-5 text-blue-400" />
-            <span>Explore 108 RTO Signs</span>
+          <button onClick={onExploreRules} className="btn-secondary text-sm px-6 py-3.5">
+            <BookOpen className="w-4 h-4 text-[#C9A45C]" />
+            <span>See 108 Road Signs</span>
           </button>
-          <button
-            onClick={onExploreAI}
-            className="btn-secondary text-base px-6 py-3.5 border-purple-500/30 text-purple-300 hover:text-white"
-          >
-            <Cpu className="w-5 h-5 text-purple-400" />
-            <span>Test AI Studio</span>
+          <button onClick={onExploreAI} className="btn-secondary text-sm px-6 py-3.5">
+            <Camera className="w-4 h-4 text-[#E2C27D]" />
+            <span>Try Sign Scanner</span>
           </button>
         </div>
 
-        {/* Metrics Bar */}
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-          <div className="titanium-card p-4 text-center">
-            <div className="font-telemetry text-3xl font-extrabold text-blue-400">108</div>
-            <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Official Indian RTO Signs</div>
-          </div>
-          <div className="titanium-card p-4 text-center">
-            <div className="font-telemetry text-3xl font-extrabold text-emerald-400">4-Agent</div>
-            <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Safety Arbitration</div>
-          </div>
-          <div className="titanium-card p-4 text-center">
-            <div className="font-telemetry text-3xl font-extrabold text-amber-400">100%</div>
-            <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Private Dashcam Vault</div>
-          </div>
-          <div className="titanium-card p-4 text-center">
-            <div className="font-telemetry text-3xl font-extrabold text-purple-400">11.8ms</div>
-            <div className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-semibold">Deep Neural Inference</div>
-          </div>
+          {[
+            { val: '108', label: 'Indian Road Signs' },
+            { val: '3', label: 'Voice Alert Languages' },
+            { val: '100%', label: 'Private Video Storage' },
+            { val: 'Fast', label: 'Instant Sign Scanning' },
+          ].map((m) => (
+            <div key={m.label} className="titanium-card p-5 text-center">
+              <div className="font-heading text-4xl font-semibold text-[#E2C27D] leading-none">{m.val}</div>
+              <div className="text-[10px] text-[#9A8E7D] mt-2 uppercase tracking-[0.14em] font-mono">{m.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Five Core Modules Grid */}
       <section className="max-w-6xl mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
-            Comprehensive Vehicle Intelligence Suite
+          <span className="font-mono text-[10px] text-[#C9A45C] tracking-[0.22em] uppercase block mb-2">
+            What&apos;s Inside
+          </span>
+          <h2 className="font-heading font-semibold text-4xl sm:text-5xl text-[#F5EFE6]">
+            Everything a Driver Needs
           </h2>
-          <p className="text-slate-400 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
-            Engineered to elevate safety compliance from reactive fines to proactive driving awareness.
+          <div className="heritage-divider w-24 mx-auto my-4" />
+          <p className="text-[#9A8E7D] max-w-xl mx-auto text-sm">
+            Built to be simple, clear, and helpful on every daily drive.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Garage */}
-          <div className="titanium-panel p-6 flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-4">
-                <Car className="w-6 h-6" />
+          {[
+            {
+              num: '01',
+              title: 'My Cars',
+              icon: Car,
+              desc: 'Save details for your family cars, bikes, or EVs. Remember when your PUC and insurance expire.',
+              tag: 'Multiple Vehicles',
+            },
+            {
+              num: '02',
+              title: 'Traffic Fines',
+              icon: FileText,
+              desc: 'Keep track of paid, pending, and wrong fines. Save receipt photos and open the official Parivahan site to pay.',
+              tag: 'Official Payment Links',
+            },
+            {
+              num: '03',
+              title: 'Road Signs & Quiz',
+              icon: BookOpen,
+              desc: 'Learn 108 official Indian road signs with simple meanings, fine amounts, common mistakes, and fun quizzes.',
+              tag: 'Easy to Understand',
+            },
+            {
+              num: '04',
+              title: 'Dashcam Videos',
+              icon: Video,
+              desc: 'Keep your dashcam clips safe in one private folder. Play them back anytime and add notes or bookmarks.',
+              tag: 'Private & Safe',
+            },
+          ].map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <div key={mod.num} className="titanium-panel p-7 flex flex-col justify-between group hover:border-[#C9A45C]/45 transition-colors">
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-12 h-12 rounded-xl bg-[#C9A45C]/12 border border-[#C9A45C]/30 flex items-center justify-center text-[#E2C27D]">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="font-heading italic text-3xl text-[#C9A45C]/40">{mod.num}</span>
+                  </div>
+                  <h3 className="font-heading font-semibold text-2xl text-[#F5EFE6]">{mod.title}</h3>
+                  <p className="text-sm text-[#B9AFA0] mt-2.5 leading-relaxed">{mod.desc}</p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-[#C9A45C]/14 text-[11px] font-mono text-[#E2C27D] flex items-center gap-2">
+                  <CheckCircle className="w-3.5 h-3.5 text-[#6BBF96]" /> {mod.tag}
+                </div>
               </div>
-              <h3 className="font-heading font-bold text-xl text-white">01. Vehicle Garage</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                Register family cars, two-wheelers, EVs, or commercial vehicles. Track registration numbers, PUC and insurance expiry, and linked compliance records.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-xs font-telemetry text-blue-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-400" /> Multi-Vehicle Support
-            </div>
-          </div>
+            );
+          })}
 
-          {/* Card 2: Challans */}
-          <div className="titanium-panel p-6 flex flex-col justify-between">
+          <div className="titanium-panel p-7 flex flex-col justify-between md:col-span-2 relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E2C27D] to-transparent opacity-60" />
             <div>
-              <div className="w-12 h-12 rounded-xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-4">
-                <FileText className="w-6 h-6" />
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-12 h-12 rounded-xl bg-[#C9A45C]/12 border border-[#C9A45C]/30 flex items-center justify-center text-[#E2C27D]">
+                  <Camera className="w-5 h-5" />
+                </div>
+                <span className="font-heading italic text-3xl text-[#C9A45C]/40">05</span>
               </div>
-              <h3 className="font-heading font-bold text-xl text-white">02. Challan & Violation Center</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                Organize pending, paid, and disputed traffic challans. Upload official notices, track fine amounts, and access direct official Parivahan payment links.
+              <h3 className="font-heading font-semibold text-2xl text-[#F5EFE6]">Automatic Sign Scanner</h3>
+              <p className="text-sm text-[#B9AFA0] mt-2.5 leading-relaxed max-w-2xl">
+                Upload a road photo, dashcam video, or turn on your live camera. The app automatically spots Indian road signs, tells you what each sign means, and saves snapshots with timestamps.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-xs font-telemetry text-amber-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-400" /> Transparent Parivahan Links
-            </div>
-          </div>
-
-          {/* Card 3: Rules & Quizzes */}
-          <div className="titanium-panel p-6 flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-4">
-                <BookOpen className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-bold text-xl text-white">03. Traffic Rules & Quizzes</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                Complete interactive guide to 108 Indian RTO signs, statutory Motor Vehicles Act penalties, Mistake Awareness tutorials, and scored quizzes.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-xs font-telemetry text-emerald-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-400" /> Mistake Awareness Center
-            </div>
-          </div>
-
-          {/* Card 4: Dashcam Vault */}
-          <div className="titanium-panel p-6 flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400 mb-4">
-                <Video className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-bold text-xl text-white">04. Dashcam Cloud Vault</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                Privately store and review recordings from your dashcam. Integrated video player, custom bookmarks, event notes, and user storage quota control.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-xs font-telemetry text-purple-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-400" /> Zero Unauthorized Access
-            </div>
-          </div>
-
-          {/* Card 5: AI Perception */}
-          <div className="titanium-panel p-6 flex flex-col justify-between md:col-span-2">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-4">
-                <Cpu className="w-6 h-6" />
-              </div>
-              <h3 className="font-heading font-bold text-xl text-white">05. AI Video Road-Safety Perception</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-                The technical core: Ingests uploaded dashcam footage, samples video frames, runs deep residual vision inference across 108 Indian RTO signs, and generates timestamped safety events with localized bounding box snapshots.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-xs font-telemetry text-blue-400 flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-400" /> Real-Time HUD & Test-Time Augmentation
+            <div className="mt-6 pt-4 border-t border-[#C9A45C]/14 text-[11px] font-mono text-[#E2C27D] flex items-center gap-2">
+              <CheckCircle className="w-3.5 h-3.5 text-[#6BBF96]" /> Works with Photos, Videos & Live Camera
             </div>
           </div>
         </div>
       </section>
 
-      {/* RTO Sign Library Teaser */}
       <section className="max-w-6xl mx-auto px-4">
         <div className="titanium-panel p-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#C9A45C]/15">
             <div>
-              <h2 className="font-heading font-bold text-2xl text-white">108 Official Indian RTO Signs Reference</h2>
-              <p className="text-xs sm:text-sm text-slate-400">Integrated statutory safety directives under the Motor Vehicles Act, 1988</p>
+              <h2 className="font-heading font-semibold text-3xl text-[#F5EFE6]">108 Indian Road Signs Guide</h2>
+              <p className="text-xs sm:text-sm text-[#9A8E7D]">Clear meanings and official fine rules from the Motor Vehicles Act</p>
             </div>
-            <button
-              onClick={onExploreRules}
-              className="btn-secondary text-xs sm:text-sm"
-            >
-              <span>View All 108 Signs</span>
+            <button onClick={onExploreRules} className="btn-secondary text-xs sm:text-sm">
+              <span>See All 108 Signs</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -206,17 +180,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div key={s.id} className="titanium-card p-4 flex items-start gap-3">
                 <span className="text-2xl">{s.icon}</span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-heading font-semibold text-sm text-white">{s.name}</span>
-                    <span className={`text-[10px] font-telemetry font-bold px-1.5 py-0.5 rounded ${
-                      s.tier === 'CRITICAL' ? 'bg-red-500/20 text-red-400' :
-                      s.tier === 'WARNING' ? 'bg-amber-500/20 text-amber-400' :
-                      'bg-blue-500/20 text-blue-400'
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-heading font-semibold text-lg text-[#F5EFE6]">{s.name}</span>
+                    <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                      s.tier === 'IMPORTANT' ? 'bg-[#C25A52]/14 text-[#E0928C] border-[#C25A52]/30' :
+                      s.tier === 'WARNING' ? 'bg-[#D49B4B]/14 text-[#E4B263] border-[#D49B4B]/30' :
+                      'bg-[#C9A45C]/14 text-[#E2C27D] border-[#C9A45C]/30'
                     }`}>
                       {s.tier}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1 line-clamp-2">{s.action}</p>
+                  <p className="text-xs text-[#9A8E7D] mt-1 line-clamp-2">{s.action}</p>
                 </div>
               </div>
             ))}
@@ -224,41 +198,34 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Transparency & Ethical Disclaimer */}
       <section className="max-w-4xl mx-auto px-4">
-        <div className="titanium-card p-6 border-blue-500/30 bg-blue-950/20 text-xs sm:text-sm text-slate-300 flex items-start gap-4">
-          <Shield className="w-6 h-6 text-blue-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <h4 className="font-heading font-bold text-white text-base">Ethical Engineering & Platform Transparency</h4>
-            <p className="leading-relaxed">
-              AeroVision is an educational and intelligent driver-assistance system. It assists vehicle owners in understanding road signs, avoiding dangerous habits, and reviewing dashcam footage. Detections do not constitute legal proof of traffic violations or replace human driver vigilance. Challan management supports manual entry and verified document uploads with direct links to official state Parivahan portals.
+        <div className="titanium-card p-6 sm:p-8 border-[#C9A45C]/25 flex items-start gap-4">
+          <Shield className="w-6 h-6 text-[#C9A45C] shrink-0 mt-1" />
+          <div className="space-y-1.5">
+            <h4 className="font-heading font-semibold text-2xl text-[#F5EFE6]">Honest &amp; Helpful</h4>
+            <p className="text-xs sm:text-sm text-[#B9AFA0] leading-relaxed">
+              MyRoad Buddy is a helper tool to make learning road signs and managing your car easier. Alerts are only suggestions — always pay attention to the road. For paying traffic fines, we link you directly to official government Parivahan websites.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Quick Launch CTA Strip */}
-      <section className="max-w-4xl mx-auto px-4 pb-4">
-        <div className="titanium-panel p-8 text-center space-y-4 border-cyan-500/30">
-          <h3 className="font-heading font-black text-2xl text-white">
-            Ready to Connect Your Vehicle Cockpit?
+      <section className="max-w-4xl mx-auto px-4 pb-6">
+        <div className="titanium-panel p-10 text-center space-y-5 relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E2C27D] to-transparent" />
+          <h3 className="font-heading font-semibold text-3xl sm:text-4xl text-[#F5EFE6]">
+            Ready to Try <span className="italic gold-text-gradient">MyRoad Buddy</span>?
           </h3>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto">
-            Enrol your vehicle fleet, audit traffic citations, and stream real-time neural vision HUD directly in your browser.
+          <p className="text-[#B9AFA0] text-sm max-w-lg mx-auto">
+            Add your car, check your fines, and learn Indian road signs in one simple place.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={onOpenAuth}
-              className="btn-primary text-xs sm:text-sm px-6 py-2.5 shadow-lg shadow-blue-600/30"
-            >
+            <button onClick={onOpenAuth} className="btn-primary text-sm px-7 py-3">
               <span>Get Started Free</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <button
-              onClick={onExploreRules}
-              className="btn-secondary text-xs sm:text-sm px-5 py-2.5"
-            >
-              <span>View 108 RTO Signs</span>
+            <button onClick={onExploreRules} className="btn-secondary text-sm px-6 py-3">
+              <span>See 108 Road Signs</span>
             </button>
           </div>
         </div>

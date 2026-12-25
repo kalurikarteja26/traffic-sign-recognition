@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
+from backend.cache import cache_get, cache_set
 from backend.database import get_db
 from backend.models import User, Vehicle, Challan, DashcamVideo, SafetyEvent, QuizAttempt, Notification
 from backend.schemas import DashboardSummary, UserResponse, SafetyEventResponse
@@ -10,10 +11,17 @@ router = APIRouter(prefix="/dashboard", tags=["User Dashboard"])
 
 @router.get("/summary", response_model=DashboardSummary)
 def get_dashboard_summary(
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Computes comprehensive dashboard telemetry across vehicles, challans, videos, and compliance."""
+    """Computes comprehensive dashboard summary across vehicles, challans, videos, and compliance (cached)."""
+    cache_key = f"dashboard:summary:{current_user.id}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     vehicles_count = db.query(Vehicle).filter(Vehicle.user_id == current_user.id).count()
 
     challans = db.query(Challan).filter(Challan.user_id == current_user.id).all()
@@ -35,7 +43,7 @@ def get_dashboard_summary(
     storage_quota = current_user.storage_quota_bytes
     storage_pct = round((storage_used / max(1, storage_quota)) * 100.0, 1)
 
-    return DashboardSummary(
+    summary = DashboardSummary(
         user=UserResponse.model_validate(current_user),
         safety_score=current_user.safety_score,
         vehicles_count=vehicles_count,
@@ -51,3 +59,6 @@ def get_dashboard_summary(
         recent_events=[SafetyEventResponse.model_validate(e) for e in recent_events],
         unread_notifications_count=unread_notifs
     )
+    cache_set(cache_key, summary.model_dump(mode="json"), ttl_seconds=30)
+    response.headers["X-Cache"] = "MISS"
+    return summary

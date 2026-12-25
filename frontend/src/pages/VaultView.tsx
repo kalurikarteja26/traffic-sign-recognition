@@ -134,49 +134,49 @@ export const VaultView: React.FC = () => {
       {/* Title & Operational Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 pb-6">
         <div>
-          <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs tracking-wider uppercase mb-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+          <div className="flex items-center gap-2 text-[#E2C27D] font-mono text-xs tracking-wider uppercase mb-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E2C27D] animate-ping"></span>
             <span>Vault Enclave 04 // AES-256 Cloud Sync</span>
           </div>
-          <h1 className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
+          <h1 className="font-heading font-semibold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
             Dashcam Vault
           </h1>
-          <p className="font-body-md text-sm text-slate-400 mt-1">
+          <p className="font-body-md text-sm text-[#9A8E7D] mt-1">
             Encrypted recording storage, multi-channel video playback, and AI indexing.
           </p>
         </div>
 
         {/* Quick Vehicle Selector Pill */}
-        <div className="flex items-center gap-2 bg-[#10203B]/80 border border-white/10 p-1.5 rounded-xl shadow-lg">
-          <span className="material-symbols-outlined text-slate-400 ml-2 text-lg">commute</span>
+        <div className="flex items-center gap-2 bg-[#161310]/80 border border-[#C9A45C]/18 p-1.5 rounded-xl shadow-lg">
+          <span className="material-symbols-outlined text-[#9A8E7D] ml-2 text-lg">commute</span>
           <select className="bg-transparent text-white font-mono text-xs py-1.5 pr-8 pl-1 focus:outline-none cursor-pointer">
-            <option className="bg-[#070e1c] text-white" value="all">
+            <option className="bg-[#0E0C0A] text-white" value="all">
               Fleet View: All Units
             </option>
-            <option className="bg-[#070e1c] text-white" value="dl01">
+            <option className="bg-[#0E0C0A] text-white" value="dl01">
               Tata Nexon EV (DL-01-AB-4092)
             </option>
-            <option className="bg-[#070e1c] text-white" value="hr26">
+            <option className="bg-[#0E0C0A] text-white" value="hr26">
               Skoda Slavia (HR-26-DQ-1102)
             </option>
           </select>
         </div>
       </div>
 
-      {/* Top Control Strip / Telemetry Ribbon */}
+      {/* Top Control Strip / Info Ribbon */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-6">
         {/* Storage Quota Widget (5 Cols) */}
-        <div className="xl:col-span-5 bg-[#10203B]/70 border border-white/10 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col justify-between">
+        <div className="xl:col-span-5 bg-[#161310]/70 border border-[#C9A45C]/18 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-cyan-400 text-lg">cloud_sync</span>
-              <span className="font-mono text-xs text-slate-300 font-medium">
-                TIER 1 CLOUD TELEMETRY STORAGE
+              <span className="material-symbols-outlined text-[#E2C27D] text-lg">cloud_sync</span>
+              <span className="font-mono text-xs text-[#C9BFB0] font-medium">
+                PRIVATE VIDEO STORAGE
               </span>
             </div>
             <button
               onClick={() => toast.info('Storage upgrade: 1 TB encrypted fleet vault allocated.')}
-              className="font-mono text-[11px] text-cyan-400 hover:underline"
+              className="font-mono text-[11px] text-[#E2C27D] hover:underline"
             >
               Manage / Upgrade
             </button>
@@ -185,36 +185,36 @@ export const VaultView: React.FC = () => {
           <div className="my-2">
             <div className="flex justify-between items-baseline mb-1">
               <span className="font-heading text-xl text-white font-bold">
-                142.8 <span className="font-mono text-xs text-slate-400">GB</span>
+                142.8 <span className="font-mono text-xs text-[#9A8E7D]">GB</span>
               </span>
-              <span className="font-mono text-xs text-slate-400">500 GB Allocated (28.5%)</span>
+              <span className="font-mono text-xs text-[#9A8E7D]">500 GB Allocated (28.5%)</span>
             </div>
-            <div className="w-full bg-[#070e1c] h-2 rounded-full overflow-hidden p-0.5 shadow-inner">
+            <div className="w-full bg-[#0E0C0A] h-2 rounded-full overflow-hidden p-0.5 shadow-inner">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400"
+                className="h-full rounded-full bg-gradient-to-r from-[#C9A45C] via-[#E2C27D] to-emerald-400"
                 style={{ width: '28.5%' }}
               ></div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-slate-400 font-mono text-[11px] pt-1 border-t border-white/5">
+          <div className="flex items-center justify-between text-[#9A8E7D] font-mono text-[11px] pt-1 border-t border-[#C9A45C]/12">
             <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Auto-archive: 90 Days
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E2C27D]"></span> Auto-archive: 90 Days
             </span>
             <span className="text-emerald-400">Local Mirror: Validated</span>
           </div>
         </div>
 
         {/* Quick Action & Upload Hub (7 Cols) */}
-        <div className="xl:col-span-7 bg-[#10203B]/70 border border-white/10 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="xl:col-span-7 bg-[#161310]/70 border border-[#C9A45C]/18 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Filter Chips */}
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <button
               onClick={() => setActiveFilter('all')}
               className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1 ${
                 activeFilter === 'all'
-                  ? 'bg-blue-600 text-white font-semibold shadow-[0_0_12px_rgba(77,142,255,0.4)]'
-                  : 'bg-white/5 text-slate-400 hover:text-white'
+                  ? 'bg-[#C9A45C] text-white font-semibold shadow-[0_0_12px_rgba(201,164,92,0.4)]'
+                  : 'bg-white/5 text-[#9A8E7D] hover:text-white'
               }`}
             >
               All ({videos.length})
@@ -224,7 +224,7 @@ export const VaultView: React.FC = () => {
               className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all flex items-center gap-1.5 ${
                 activeFilter === 'incidents'
                   ? 'bg-red-600 text-white font-semibold'
-                  : 'bg-white/5 text-slate-400 hover:text-white'
+                  : 'bg-white/5 text-[#9A8E7D] hover:text-white'
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span> Incidents
@@ -233,8 +233,8 @@ export const VaultView: React.FC = () => {
               onClick={() => setActiveFilter('processed')}
               className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all ${
                 activeFilter === 'processed'
-                  ? 'bg-cyan-600 text-white font-semibold'
-                  : 'bg-white/5 text-slate-400 hover:text-white'
+                  ? 'bg-[#C9A45C] text-[#120F0B] font-semibold'
+                  : 'bg-white/5 text-[#9A8E7D] hover:text-white'
               }`}
             >
               AI Processed
@@ -245,7 +245,7 @@ export const VaultView: React.FC = () => {
           <div className="flex items-center gap-2 w-full md:w-auto justify-end">
             <button
               onClick={() => setShowUploadModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 hover:brightness-110 text-white font-semibold text-xs transition-all shadow-[0_0_16px_rgba(77,142,255,0.4)] whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] hover:brightness-110 text-[#120F0B] font-semibold font-semibold text-xs transition-all shadow-[0_0_16px_rgba(201,164,92,0.4)] whitespace-nowrap"
             >
               <span className="material-symbols-outlined text-base">upload_file</span>
               <span>+ Upload Dashcam Footage</span>
@@ -256,10 +256,10 @@ export const VaultView: React.FC = () => {
 
       {/* Primary Interactive Split: Tactical HUD Stage (Left 7) & Incident Stream Vault (Right 5) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-        {/* Active Player Frame & Incident Telemetry Inspector (8 Cols) */}
+        {/* Active Player Frame & Incident Info Inspector (8 Cols) */}
         <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
           {/* 16:9 Glass Player Stage */}
-          <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#070e1c] shadow-2xl flex flex-col justify-between group border border-white/10">
+          <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#0E0C0A] shadow-2xl flex flex-col justify-between group border border-[#C9A45C]/18">
             {/* Live Dashcam Simulated Feed */}
             <div
               className="absolute inset-0 bg-cover bg-center brightness-[0.92] contrast-[1.08]"
@@ -267,27 +267,27 @@ export const VaultView: React.FC = () => {
                 backgroundImage: `url(${active.thumbnail || 'https://lh3.googleusercontent.com/aida-public/AB6AXuCeYK8j7cOVw_X-By81ixfoMnn0USp4Tv154y7sggomxh-UmY08jMAax_oPG1SAu7jnSB08qxir-Ke4b3ZHVhjSEC8eMbw6oAmgFuSaiTVOunkL7qg4_OaHvHcOSxlv8_YzpENncmAOaQQUjuOwfcU8P-3GUWQ11N5h2T7ydkVyheTBctzJRddrrVJ0aKC_FV9Xqz-EU1cIu4GEfkUuYJdAuKt8uc2oTfdA9iz8NzIkWRTbOhnVepi_fA'})`,
               }}
             ></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-transparent to-[#070B14]/60"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0A09] via-transparent to-[#0B0A09]/60"></div>
 
             {/* Top HUD Overlay Ribbon */}
             <div className="relative z-20 flex items-center justify-between p-4">
               <div className="flex items-center gap-2">
-                <div className="bg-[#070e1c]/80 backdrop-blur-md px-3 py-1 rounded-lg flex items-center gap-2 border border-white/10 shadow-md">
+                <div className="bg-[#0E0C0A]/80 backdrop-blur-md px-3 py-1 rounded-lg flex items-center gap-2 border border-[#C9A45C]/18 shadow-md">
                   <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
                   <span className="font-mono text-xs text-white font-semibold tracking-wider">
                     CH-01 FRONT OPTICAL
                   </span>
                 </div>
-                <div className="bg-[#070e1c]/80 backdrop-blur-md px-3 py-1 rounded-lg font-mono text-xs text-cyan-400 hidden sm:flex items-center gap-1 border border-cyan-500/20">
+                <div className="bg-[#0E0C0A]/80 backdrop-blur-md px-3 py-1 rounded-lg font-mono text-xs text-[#E2C27D] hidden sm:flex items-center gap-1 border border-[#C9A45C]/22">
                   <span className="material-symbols-outlined text-sm">satellite_alt</span> GPS FIX 99.8% (14 Sats)
                 </div>
               </div>
 
               <div className="flex items-center gap-2 font-mono text-xs">
-                <span className="bg-[#070e1c]/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-white border border-white/10">
+                <span className="bg-[#0E0C0A]/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-white border border-[#C9A45C]/18">
                   18-FEB-2025 14:32:08 IST
                 </span>
-                <span className="bg-blue-500/20 text-cyan-300 px-2 py-1 rounded-lg font-semibold border border-blue-500/30">
+                <span className="bg-[#C9A45C]/18 text-[#ECCF8E] px-2 py-1 rounded-lg font-semibold border border-[#C9A45C]/30">
                   {active.resolution || '4K UHD'}
                 </span>
               </div>
@@ -295,31 +295,31 @@ export const VaultView: React.FC = () => {
 
             {/* Center AI Optical Target Annotations */}
             <div className="relative z-10 flex-1 pointer-events-none flex items-center justify-center">
-              <div className="absolute w-44 h-32 rounded border border-cyan-400 bg-cyan-400/5 flex flex-col justify-between p-2 shadow-[0_0_12px_rgba(34,211,238,0.3)]" style={{ top: '34%', left: '42%' }}>
+              <div className="absolute w-44 h-32 rounded border border-[#E2C27D] bg-cyan-400/5 flex flex-col justify-between p-2 shadow-[0_0_12px_rgba(201,164,92,0.3)]" style={{ top: '34%', left: '42%' }}>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9px] bg-cyan-400 text-slate-950 px-1 py-0.2 rounded font-bold uppercase">
+                  <span className="font-mono text-[9px] bg-[#E2C27D] text-[#120F0B] px-1 py-0.2 rounded font-bold uppercase">
                     Target: Vehicle
                   </span>
-                  <span className="font-mono text-[9px] text-cyan-400">98.4% conf</span>
+                  <span className="font-mono text-[9px] text-[#E2C27D]">98.4% conf</span>
                 </div>
-                <div className="flex items-end justify-between font-mono text-[9px] text-cyan-400">
+                <div className="flex items-end justify-between font-mono text-[9px] text-[#E2C27D]">
                   <span>Dist: 18.2m</span>
                   <span>Δv: -2 km/h</span>
                 </div>
               </div>
 
-              {/* Speed & Heading Cockpit Dial in Center Bottom */}
-              <div className="absolute bottom-4 left-4 bg-[#070e1c]/90 border border-white/10 backdrop-blur-xl p-3 rounded-xl flex items-center gap-4 shadow-xl">
+              {/* Speed & Heading Dashboard Dial in Center Bottom */}
+              <div className="absolute bottom-4 left-4 bg-[#0E0C0A]/90 border border-[#C9A45C]/18 backdrop-blur-xl p-3 rounded-xl flex items-center gap-4 shadow-xl">
                 <div className="flex flex-col">
-                  <span className="font-mono text-[9px] text-slate-400 tracking-wider">SPEED</span>
+                  <span className="font-mono text-[9px] text-[#9A8E7D] tracking-wider">SPEED</span>
                   <div className="flex items-baseline gap-1">
                     <span className="font-heading text-2xl text-white font-bold">48</span>
-                    <span className="font-mono text-xs text-cyan-400">KM/H</span>
+                    <span className="font-mono text-xs text-[#E2C27D]">KM/H</span>
                   </div>
                 </div>
                 <div className="w-px h-8 bg-white/10"></div>
                 <div className="flex flex-col">
-                  <span className="font-mono text-[9px] text-slate-400 tracking-wider">HEADING</span>
+                  <span className="font-mono text-[9px] text-[#9A8E7D] tracking-wider">HEADING</span>
                   <div className="flex items-center gap-1">
                     <span className="material-symbols-outlined text-emerald-400 text-base">explore</span>
                     <span className="font-mono text-xs text-white font-semibold">NW 312°</span>
@@ -329,19 +329,19 @@ export const VaultView: React.FC = () => {
             </div>
 
             {/* Bottom Integrated Playback Deck */}
-            <div className="relative z-20 bg-[#070e1c]/80 border-t border-white/10 backdrop-blur-2xl p-3 flex flex-col gap-2">
-              {/* Multi-Layer Telemetry Interactive Scrubber Bar */}
+            <div className="relative z-20 bg-[#0E0C0A]/80 border-t border-[#C9A45C]/18 backdrop-blur-2xl p-3 flex flex-col gap-2">
+              {/* Multi-Layer Info Interactive Scrubber Bar */}
               <div className="relative w-full h-6 flex items-center cursor-pointer group/scrub">
-                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden relative">
+                <div className="w-full h-2 bg-[#221D17] rounded-full overflow-hidden relative">
                   <div className="absolute left-0 top-0 bottom-0 bg-slate-700 w-3/4 rounded-full"></div>
-                  <div className="absolute left-0 top-0 bottom-0 bg-blue-600 w-[42%] rounded-full shadow-[0_0_8px_rgba(77,142,255,0.6)]"></div>
+                  <div className="absolute left-0 top-0 bottom-0 bg-[#C9A45C] w-[42%] rounded-full shadow-[0_0_8px_rgba(201,164,92,0.6)]"></div>
                 </div>
 
                 {/* AI Event Markers */}
-                <div className="absolute left-[15%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-slate-900" title="Speed Limit Sign (50km/h)"></div>
-                <div className="absolute left-[34%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-slate-900" title="Lane Merge Warning Sign"></div>
+                <div className="absolute left-[15%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#E2C27D] ring-2 ring-slate-900" title="Speed Limit Sign (50km/h)"></div>
+                <div className="absolute left-[34%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#E2C27D] ring-2 ring-slate-900" title="Lane Merge Warning Sign"></div>
                 <div className="absolute left-[42%] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 ring-4 ring-amber-500/30 animate-pulse" title="Harsh Deceleration Event (-0.42G)"></div>
-                <div className="absolute left-[68%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-slate-900" title="Traffic Light Detection"></div>
+                <div className="absolute left-[68%] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#E2C27D] ring-2 ring-slate-900" title="Traffic Light Detection"></div>
               </div>
 
               {/* Controls Sub-strip */}
@@ -349,25 +349,25 @@ export const VaultView: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setIsPlaying(!isPlaying)}
-                    className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow-md transition-colors"
+                    className="w-8 h-8 rounded-lg bg-[#C9A45C] hover:bg-[#D4B066] text-[#120F0B] font-semibold flex items-center justify-center shadow-md transition-colors"
                   >
                     <span className="material-symbols-outlined text-lg">
                       {isPlaying ? 'pause' : 'play_arrow'}
                     </span>
                   </button>
-                  <span className="text-slate-400 pl-2">02:18 / {active.duration || '05:24'}</span>
+                  <span className="text-[#9A8E7D] pl-2">02:18 / {active.duration || '05:24'}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="bg-[#070e1c] border border-white/10 rounded-lg p-0.5 flex items-center text-[10px]">
+                  <div className="bg-[#0E0C0A] border border-[#C9A45C]/18 rounded-lg p-0.5 flex items-center text-[10px]">
                     {[0.5, 1.0, 2.0].map((speed) => (
                       <button
                         key={speed}
                         onClick={() => setPlaybackSpeed(speed)}
                         className={`px-2 py-0.5 rounded transition-colors ${
                           playbackSpeed === speed
-                            ? 'bg-cyan-500/20 text-cyan-400 font-bold'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-[#C9A45C]/18 text-[#E2C27D] font-bold'
+                            : 'text-[#9A8E7D] hover:text-white'
                         }`}
                       >
                         {speed}x
@@ -377,7 +377,7 @@ export const VaultView: React.FC = () => {
 
                   <button
                     onClick={() => toast.success(`Clip ${active.filename} exported to Parivahan dispute ledger.`)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-colors"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-[#C9A45C]/18 transition-colors"
                   >
                     <span className="material-symbols-outlined text-sm">cut</span>
                     <span>Export Clip</span>
@@ -387,10 +387,10 @@ export const VaultView: React.FC = () => {
             </div>
           </div>
 
-          {/* Playback Telemetry Breakdown & Proof of Non-Fault */}
-          <div className="bg-[#10203B]/70 border border-white/10 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+          {/* Playback Info Breakdown & Proof of Non-Fault */}
+          <div className="bg-[#161310]/70 border border-[#C9A45C]/18 backdrop-blur-2xl p-4 rounded-xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 w-full md:w-auto">
-              <div className="w-12 h-12 rounded-xl bg-[#070e1c] border border-white/5 flex items-center justify-center text-cyan-400">
+              <div className="w-12 h-12 rounded-xl bg-[#0E0C0A] border border-[#C9A45C]/12 flex items-center justify-center text-[#E2C27D]">
                 <span className="material-symbols-outlined text-2xl">psychology</span>
               </div>
               <div className="flex flex-col">
@@ -402,16 +402,16 @@ export const VaultView: React.FC = () => {
                     Pass Verified
                   </span>
                 </div>
-                <span className="text-xs text-slate-400 mt-0.5">
-                  Automated optical character recognition paired with geo-spatial telemetry logs.
+                <span className="text-xs text-[#9A8E7D] mt-0.5">
+                  Reads sign text and matches it with your trip time and location.
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto justify-end">
               <button
-                onClick={() => toast.success('Proof of Non-Fault certificate generated (SHA-256 telemetry seal).')}
-                className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-xs transition-all shadow-md flex items-center gap-1.5"
+                onClick={() => toast.success('Saved proof summary with timestamp.')}
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#DFBE77] to-[#B08A3E] text-[#120F0B] font-semibold font-semibold text-xs transition-all shadow-md flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-base">verified_user</span>
                 <span>Proof of Non-Fault</span>
@@ -420,17 +420,17 @@ export const VaultView: React.FC = () => {
           </div>
 
           {/* End-to-End Encryption Security Card */}
-          <div className="bg-[#070e1c]/80 border border-white/5 p-4 rounded-xl flex items-center justify-between gap-4">
+          <div className="bg-[#0E0C0A]/80 border border-[#C9A45C]/12 p-4 rounded-xl flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="material-symbols-outlined text-emerald-400 text-2xl">lock</span>
               <div className="flex flex-col">
                 <span className="font-mono text-xs text-white font-semibold">Zero-Knowledge Vault Active</span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#9A8E7D]">
                   End-to-End Encrypted: Only your registered hardware token possesses decryption keys.
                 </span>
               </div>
             </div>
-            <span className="font-mono text-[10px] text-slate-400 hidden md:inline">
+            <span className="font-mono text-[10px] text-[#9A8E7D] hidden md:inline">
               ENCR: XChaCha20-Poly1305
             </span>
           </div>
@@ -440,10 +440,10 @@ export const VaultView: React.FC = () => {
         <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
             <span className="font-heading font-bold text-sm text-white flex items-center gap-2">
-              <span className="material-symbols-outlined text-cyan-400 text-base">movie</span>
+              <span className="material-symbols-outlined text-[#E2C27D] text-base">movie</span>
               CAPTURED FOOTAGE LOGS
             </span>
-            <span className="font-mono text-xs text-slate-400">{filteredVideos.length} Sessions</span>
+            <span className="font-mono text-xs text-[#9A8E7D]">{filteredVideos.length} Sessions</span>
           </div>
 
           <div className="flex flex-col gap-3 max-h-[820px] overflow-y-auto pr-1">
@@ -455,13 +455,13 @@ export const VaultView: React.FC = () => {
                   onClick={() => setSelectedVideo(v)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#162B4D] border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
-                      : 'bg-[#10203B]/70 border-white/10 hover:bg-white/5'
+                      ? 'bg-[#221D17] border-[#E2C27D] shadow-[0_0_12px_rgba(201,164,92,0.3)]'
+                      : 'bg-[#161310]/70 border-[#C9A45C]/18 hover:bg-white/5'
                   }`}
                 >
                   <div className="flex gap-3">
-                    <div className="relative w-28 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-[#070e1c] border border-white/5">
-                      <img
+                    <div className="relative w-28 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-[#0E0C0A] border border-[#C9A45C]/12">
+                      <img loading="lazy" decoding="async"
                         src={v.thumbnail}
                         alt="Dashcam thumbnail"
                         className="w-full h-full object-cover"
@@ -477,17 +477,17 @@ export const VaultView: React.FC = () => {
                     <div className="flex flex-col flex-1 min-w-0 justify-between">
                       <div>
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-mono text-xs text-cyan-400 font-bold truncate">
+                          <span className="font-mono text-xs text-[#E2C27D] font-bold truncate">
                             {v.filename}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-400 truncate block mt-0.5">
+                        <span className="text-[11px] text-[#9A8E7D] truncate block mt-0.5">
                           {v.vehicle_name} • {v.registration}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between mt-2 pt-1 border-t border-white/5">
-                        <span className="font-mono text-[10px] text-slate-400">{v.timestamp}</span>
+                      <div className="flex items-center justify-between mt-2 pt-1 border-t border-[#C9A45C]/12">
+                        <span className="font-mono text-[10px] text-[#9A8E7D]">{v.timestamp}</span>
                         <span
                           className={`font-mono text-[9px] px-1.5 py-0.5 rounded font-bold ${
                             v.is_incident
@@ -510,28 +510,28 @@ export const VaultView: React.FC = () => {
       {/* Upload Footage Modal */}
       {showUploadModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="titanium-panel p-6 max-w-md w-full shadow-2xl border border-white/10 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+          <div className="titanium-panel p-6 max-w-md w-full shadow-2xl border border-[#C9A45C]/18 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-[#C9A45C]/18 mb-4">
               <h3 className="font-heading font-bold text-base text-white">Upload Dashcam Evidence</h3>
               <button
                 onClick={() => setShowUploadModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#9A8E7D] hover:text-white"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 mb-4 leading-relaxed">
-              Upload local MP4 or MKV recording from your vehicle dashcam. The video will be encrypted with SHA-256 and evaluated against our 108-class PyTorch model for signs, speed restrictions, and potential false challans.
+            <p className="text-xs text-[#C9BFB0] mb-4 leading-relaxed">
+              Upload local MP4 or MKV recording from your vehicle dashcam. The video will be encrypted with SHA-256 and evaluated against our 108-class PyTorch model for signs, speed restrictions, and potential false fines.
             </p>
 
             <div
               onClick={() => uploadFileInputRef.current?.click()}
-              className="border-2 border-dashed border-cyan-400/40 hover:border-cyan-400 bg-[#070e1c] rounded-xl p-8 text-center cursor-pointer transition-all"
+              className="border-2 border-dashed border-[#E2C27D]/40 hover:border-[#E2C27D] bg-[#0E0C0A] rounded-xl p-8 text-center cursor-pointer transition-all"
             >
-              <span className="material-symbols-outlined text-4xl text-cyan-400 mb-2">cloud_upload</span>
+              <span className="material-symbols-outlined text-4xl text-[#E2C27D] mb-2">cloud_upload</span>
               <div className="text-xs text-white font-semibold">Click to select MP4/MKV file</div>
-              <div className="text-[10px] text-slate-400 mt-1">Up to 4GB supported</div>
+              <div className="text-[10px] text-[#9A8E7D] mt-1">Up to 4GB supported</div>
             </div>
             <input
               type="file"
@@ -542,16 +542,16 @@ export const VaultView: React.FC = () => {
             />
 
             {uploading && (
-              <div className="mt-3 text-center text-xs font-mono text-cyan-400 animate-pulse">
-                Encrypting and uploading dashcam telemetry to cloud vault...
+              <div className="mt-3 text-center text-xs font-mono text-[#E2C27D] animate-pulse">
+                Saving your video securely...
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-[#C9A45C]/18">
               <button
                 type="button"
                 onClick={() => setShowUploadModal(false)}
-                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#C9BFB0] text-xs"
               >
                 Cancel
               </button>

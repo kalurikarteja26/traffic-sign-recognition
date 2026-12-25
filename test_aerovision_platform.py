@@ -26,7 +26,7 @@ def test_root_endpoint():
     res = client.get("/")
     assert res.status_code == 200
     data = res.json()
-    assert "AeroVision" in data.get("platform", "")
+    assert "MyRoad Buddy" in data.get("platform", "")
     assert data.get("status", "").lower() == "online"
 
 def test_authentication_driver():
